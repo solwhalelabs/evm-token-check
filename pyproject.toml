@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evm-token-check"
+version = "0.1.0"
+description = "Read-only CLI that lists factual EVM token and contract fields from JSON-RPC reads."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+evm-token-check = "evm_token_check.cli:main"
+
+[tool.setuptools]
+packages = ["evm_token_check"]
