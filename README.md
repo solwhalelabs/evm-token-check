@@ -1,0 +1,152 @@
+# evm-token-check
+
+A read-only command-line tool that lists factual fields about an EVM token or contract. It reads from a JSON-RPC endpoint you supply. It does not rate the contract or issue a verdict.
+
+- Python 3.11+, [standard library](https://docs.python.org/3/library/) only. No third-party package dependencies.
+- The tool only issues read JSON-RPC methods. It does not accept keys, does not sign, and does not send transactions.
+- Markdown output by default; JSON with `--json`.
+- MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
+
+This project is not affiliated with Golem or BNB Chain.
+
+## What it checks
+
+Given a contract address and a JSON-RPC endpoint, the default path reports:
+
+| Field | How it is read | Notes |
+|---|---|---|
+| Bytecode present, and its size | `eth_getCode` | An empty result is reported as no bytecode at the address. |
+| ERC-20 `name`, `symbol`, `decimals`, `totalSupply` | `eth_call` | Included where the call succeeds. `totalSupply` is the raw integer. Older tokens that return `bytes32` for name or symbol are decoded as well. |
+| `owner()` | `eth_call` | Included if the contract answers. The report also states whether that address is the zero address. |
+| EIP-1967 proxy slots | `eth_getStorageAt` | Implementation and admin slots. A zero value is reported as not set. |
+| Well-known `mint`, `pause`, and `blacklist` function selectors | Bytecode search | Described as: selector present in bytecode, not proof the function is callable today. If the EIP-1967 implementation slot is set, that contract's bytecode is searched too. |
+| A bounded `Transfer` log window | `eth_blockNumber` and `eth_getLogs` | Labelled as a sample, not a complete holder set. The window size is set with `--log-window` (default 2000 blocks ending at the latest block). |
+
+Unreadable items go under **Not checked** in the report, with the reason.
+
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+
+## Limits
+
+- The report reflects only what the supplied endpoint returns at one moment in time.
+- A function selector in bytecode is not proof that the function is callable today. False matches are possible because the search looks for the four-byte sequence in the bytecode.
+- When the address is a proxy, selectors found only in the proxy bytecode may not describe the implementation, and the other way around. The report says where each selector was found (`address`, `implementation`, or both).
+- Only EIP-1967 implementation and admin slots are read. Other proxy patterns, including EIP-1167 minimal proxies, are not decoded.
+- The Transfer log window is a sample for that block range, not a complete holder set. Unique `from` / `to` counts in the sample are not holdings.
+- `name` / `symbol` handle the usual ABI string and the older `bytes32` return shape. Other non-standard returns are listed under Not checked.
+- The tool does not follow on-chain metadata URIs or identify who an owner is.
+
+## Not checked
+
+These are out of scope and are not attempted:
+
+- Honeypot or sell behaviour
+- Liquidity-lock claims
+- Who an owner is (names, labels, exchange or fund attribution)
+- Whether a listed selector is callable today
+- A complete holder set
+- Proxy patterns other than the EIP-1967 slots above
+- Write paths, keys, or signing
+
+A live report also has a **Not checked** section for items that could not be read on that run (revert, empty result, or endpoint error).
+
+## Install
+
+Requires Python 3.11+.
+
+From a clone of this repository you can run the module without installing it:
+
+```bash
+python3 -m evm_token_check --version
+```
+
+Or install the package (this also provides the `evm-token-check` command, which is equivalent to `python3 -m evm_token_check`):
+
+```bash
+python3 -m pip install .
+evm-token-check --version
+```
+
+## Usage
+
+Set a JSON-RPC endpoint with `--rpc-url` or the `EVM_TOKEN_CHECK_RPC_URL` environment variable. There is no built-in default endpoint. A placeholder is in [`.env.example`](.env.example). Only the scheme and host of the URL are printed in reports, never the full URL, because endpoints often carry API keys in the path or query.
+
+### Ethereum (chain id 1)
+
+USD Coin (USDC) is shown as a well-known ERC-20 on Ethereum.
+
+```bash
+# Markdown report (default)
+python3 -m evm_token_check 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 \
+  --chain ethereum --rpc-url "$EVM_TOKEN_CHECK_RPC_URL"
+
+# JSON
+python3 -m evm_token_check 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 \
+  --chain ethereum --rpc-url "$EVM_TOKEN_CHECK_RPC_URL" --json
+```
+
+### BNB Smart Chain (chain id 56)
+
+Tether USD (USDT) on BNB Smart Chain is shown as a well-known ERC-20.
+
+```bash
+python3 -m evm_token_check 0x55d398326f99059fF775485246999027B3197955 \
+  --chain bsc --rpc-url "$EVM_TOKEN_CHECK_RPC_URL"
+```
+
+### Any EVM chain
+
+```bash
+# Omit --chain to accept whatever eth_chainId the endpoint reports
+python3 -m evm_token_check 0xYourContractAddress --rpc-url "$EVM_TOKEN_CHECK_RPC_URL"
+
+# Or pass a numeric chain id; a mismatch against eth_chainId is warned
+python3 -m evm_token_check 0xYourContractAddress --chain 137 --rpc-url "$EVM_TOKEN_CHECK_RPC_URL"
+```
+
+| Option | Meaning |
+|---|---|
+| `address` | Contract address, 0x-prefixed, 20 bytes (required). |
+| `--rpc-url URL` | JSON-RPC endpoint. If omitted, `EVM_TOKEN_CHECK_RPC_URL` is used. Required in one of those two forms. |
+| `--chain NAME_OR_ID` | Expected chain preset: `ethereum` (1), `bsc` (56), or a numeric chain id. When set, `eth_chainId` is compared and a mismatch is warned. Omit to accept any EVM chain. |
+| `--json` | Print JSON (`indent=2`) instead of Markdown. |
+| `--log-window BLOCKS` | Bounded Transfer-log window, in blocks, ending at the latest block. Default 2000. Allowed range is 1–100000. |
+| `--timeout SECONDS` | Per-request timeout. Default 20. |
+| `--out FILE` | Write the report to `FILE` instead of stdout. |
+| `--version` | Print `evm-token-check 0.1.0` and exit. |
+
+Exit codes: `0` a report was written (a chain-id mismatch is a warning, not a failure), `2` an error (invalid address, missing or bad RPC URL, `--log-window` or `--timeout` out of range, or an RPC failure that stopped the run). Failures of individual reads are listed under `not_checked` and do not fail the process.
+
+## JSON-RPC methods used
+
+The client may issue only these methods, and all of them are reads:
+
+`eth_chainId`, `eth_getCode`, `eth_call`, `eth_getStorageAt`, `eth_blockNumber`, `eth_getLogs`.
+
+Any other method name, including ones that sign or send a transaction, is refused.
+
+## Output format
+
+**Markdown** is the default. It includes bytecode, ERC-20 fields, owner, EIP-1967 slots, the selector table, the Transfer log sample, any warnings, a Not checked list, and the disclaimer below.
+
+**JSON** (`--json`) is a single object, schema id `evm-token-check/1`. Top-level keys:
+
+`schema`, `tool`, `tool_version`, `generated_at`, `rpc_host`, `chain`, `address`, `bytecode`, `erc20`, `owner`, `eip1967`, `selectors`, `transfer_log_sample`, `warnings`, `not_checked`, `notes`.
+
+There is no rating field and no verdict field. `total_supply` is a decimal string so uint256 values stay exact.
+
+## Testing
+
+The unit tests do not use the network. They replay recorded or scripted JSON-RPC responses:
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+## Disclaimer
+
+Not financial advice. This tool reports facts read from on-chain data at one moment in time. It does not rate a contract or issue a verdict. It is not a professional review.
+
+## Licence
+
+[MIT](LICENSE) © 2026 SolWhale Labs
