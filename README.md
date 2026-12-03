@@ -7,7 +7,7 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
-This project is not affiliated with Golem or BNB Chain.
+This project is not affiliated with Golem, BNB Chain, or Flow.
 
 ## What it checks
 
@@ -24,7 +24,7 @@ Given a contract address and a JSON-RPC endpoint, the default path reports:
 
 Unreadable items go under **Not checked** in the report, with the reason.
 
-`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
 
 ## Limits
 
@@ -94,6 +94,24 @@ python3 -m evm_token_check 0x55d398326f99059fF775485246999027B3197955 \
   --chain bsc --rpc-url "$EVM_TOKEN_CHECK_RPC_URL"
 ```
 
+### Flow EVM mainnet (chain id 747)
+
+Wrapped FLOW (WFLOW) is shown as a well-known ERC-20 on Flow EVM. The chain id and RPC host below come from Flow's [network information](https://developers.flow.com/build/evm/networks) page. The contract address comes from Flow's [DeFi contracts on mainnet](https://developers.flow.com/defi/defi-contracts-mainnet) page. There is still no built-in default endpoint; pass the host with `--rpc-url` or `EVM_TOKEN_CHECK_RPC_URL`.
+
+```bash
+python3 -m evm_token_check 0xd3bF53DAC106A0290B0483EcBC89d40FcC961f3e \
+  --chain flow --rpc-url https://mainnet.evm.nodes.onflow.org
+```
+
+### Flow EVM testnet (chain id 545)
+
+The chain id and RPC host below also come from Flow's [network information](https://developers.flow.com/build/evm/networks) page.
+
+```bash
+python3 -m evm_token_check 0xYourContractAddress \
+  --chain flow-testnet --rpc-url https://testnet.evm.nodes.onflow.org
+```
+
 ### Any EVM chain
 
 ```bash
@@ -108,7 +126,7 @@ python3 -m evm_token_check 0xYourContractAddress --chain 137 --rpc-url "$EVM_TOK
 |---|---|
 | `address` | Contract address, 0x-prefixed, 20 bytes (required). |
 | `--rpc-url URL` | JSON-RPC endpoint. If omitted, `EVM_TOKEN_CHECK_RPC_URL` is used. Required in one of those two forms. |
-| `--chain NAME_OR_ID` | Expected chain preset: `ethereum` (1), `bsc` (56), or a numeric chain id. When set, `eth_chainId` is compared and a mismatch is warned. Omit to accept any EVM chain. |
+| `--chain NAME_OR_ID` | Expected chain preset: `ethereum` (1), `bsc` (56), `flow` (747), `flow-testnet` (545), or a numeric chain id. When set, `eth_chainId` is compared and a mismatch is warned. Omit to accept any EVM chain. |
 | `--json` | Print JSON (`indent=2`) instead of Markdown. |
 | `--log-window BLOCKS` | Bounded Transfer-log window, in blocks, ending at the latest block. Default 2000. Allowed range is 1–100000. |
 | `--timeout SECONDS` | Per-request timeout. Default 20. |

@@ -18,6 +18,10 @@ class ParseChainTests(NoNetworkTestCase):
         self.assertEqual(parse_chain("ethereum"), ("ethereum", 1))
         self.assertEqual(parse_chain("ETHEREUM"), ("ethereum", 1))
         self.assertEqual(parse_chain("bsc"), ("bsc", 56))
+        self.assertEqual(parse_chain("flow"), ("flow", 747))
+        self.assertEqual(parse_chain("FLOW"), ("flow", 747))
+        self.assertEqual(parse_chain("flow-testnet"), ("flow-testnet", 545))
+        self.assertEqual(parse_chain("FLOW-TESTNET"), ("flow-testnet", 545))
 
     def test_numeric(self):
         self.assertEqual(parse_chain("137"), (None, 137))
@@ -177,6 +181,25 @@ class CliTests(NoNetworkTestCase):
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("id 137", out)
+
+    def test_chain_flow_and_flow_testnet(self):
+        rpc = ScriptedRpc(_base_responses(chain="0x2eb"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "flow", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 747", out)
+
+        rpc = ScriptedRpc(_base_responses(chain="0x221"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "flow-testnet", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 545", out)
 
     def test_unknown_chain_exits_2(self):
         code, _out, err = self._run(

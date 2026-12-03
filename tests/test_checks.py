@@ -285,6 +285,32 @@ class InspectTests(NoNetworkTestCase):
         self.assertEqual(report["chain"]["preset"], "bsc")
         self.assertEqual(report["warnings"], [])
 
+    def test_flow_preset_matches(self):
+        report = inspect(
+            ScriptedRpc(_base_responses(chain="0x2eb")),
+            TOKEN,
+            now=NOW,
+            chain_preset="flow",
+            expected_chain_id=747,
+        )
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["preset"], "flow")
+        self.assertEqual(report["chain"]["reported_chain_id"], 747)
+        self.assertEqual(report["warnings"], [])
+
+    def test_flow_testnet_preset_matches(self):
+        report = inspect(
+            ScriptedRpc(_base_responses(chain="0x221")),
+            TOKEN,
+            now=NOW,
+            chain_preset="flow-testnet",
+            expected_chain_id=545,
+        )
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["preset"], "flow-testnet")
+        self.assertEqual(report["chain"]["reported_chain_id"], 545)
+        self.assertEqual(report["warnings"], [])
+
     def test_any_chain_without_preset(self):
         report = inspect(ScriptedRpc(_base_responses(chain="0x89")), TOKEN, now=NOW)
         self.assertEqual(report["chain"]["reported_chain_id"], 137)
@@ -327,6 +353,34 @@ class InspectTests(NoNetworkTestCase):
         self.assertEqual(report["erc20"]["symbol"], "USDC")
         self.assertTrue(report["bytecode"]["present"])
         self.assertFalse(report["chain"]["mismatch"])
+
+    def test_recorded_flow_fixture(self):
+        report = inspect(
+            ScriptedRpc(load_fixture("flow_erc20_sample.json")),
+            TOKEN,
+            now=NOW,
+            expected_chain_id=747,
+            chain_preset="flow",
+        )
+        self.assertEqual(report["erc20"]["symbol"], "USDC")
+        self.assertTrue(report["bytecode"]["present"])
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["reported_chain_id"], 747)
+        self.assertEqual(report["chain"]["preset"], "flow")
+
+    def test_recorded_flow_testnet_fixture(self):
+        report = inspect(
+            ScriptedRpc(load_fixture("flow_testnet_erc20_sample.json")),
+            TOKEN,
+            now=NOW,
+            expected_chain_id=545,
+            chain_preset="flow-testnet",
+        )
+        self.assertEqual(report["erc20"]["symbol"], "USDC")
+        self.assertTrue(report["bytecode"]["present"])
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["reported_chain_id"], 545)
+        self.assertEqual(report["chain"]["preset"], "flow-testnet")
 
     def test_no_forbidden_methods_are_issued(self):
         rpc = ScriptedRpc(_base_responses())

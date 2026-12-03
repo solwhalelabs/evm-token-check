@@ -74,6 +74,8 @@ TRANSFER_SAMPLE_LABEL = (
 CHAIN_PRESETS = {
     "ethereum": 1,
     "bsc": 56,
+    "flow": 747,
+    "flow-testnet": 545,
 }
 
 ENV_RPC_URL = "EVM_TOKEN_CHECK_RPC_URL"
