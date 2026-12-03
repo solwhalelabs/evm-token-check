@@ -9,6 +9,21 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 
 This project is not affiliated with Golem, BNB Chain, Flow, or Avalanche.
 
+## Install and quick start
+
+Install straight from GitHub (the package is not on PyPI). Needs Python 3.11 or newer and nothing else:
+
+```bash
+python3 -m pip install git+https://github.com/solwhalelabs/evm-token-check.git
+evm-token-check 0xdAC17F958D2ee523a2206206994597C13D831ec7 --chain ethereum --rpc-url https://rpc.mevblocker.io --log-window 50
+```
+
+The second line reads Tether USD (USDT) on Ethereum through an RPC endpoint that needs no key, and prints a Markdown report. Add `--json` for JSON. Use your own endpoint for regular use: many shared nodes limit `eth_getLogs`, which is why the example uses a small `--log-window`.
+
+![Terminal output of evm-token-check for USDT on Ethereum: bytecode size, ERC-20 fields, owner, selector table and a Transfer log sample](docs/quickstart.png)
+
+The screenshot is the real output of that command. Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What it checks
 
 Given a contract address and a JSON-RPC endpoint, the default path reports:
