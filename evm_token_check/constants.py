@@ -76,6 +76,8 @@ CHAIN_PRESETS = {
     "bsc": 56,
     "flow": 747,
     "flow-testnet": 545,
+    "avalanche": 43114,
+    "avalanche-fuji": 43113,
 }
 
 ENV_RPC_URL = "EVM_TOKEN_CHECK_RPC_URL"

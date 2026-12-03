@@ -42,3 +42,48 @@ Reported:
 - `erc20.symbol`: WFLOW
 - `erc20.decimals`: 18
 - `warnings`: none
+
+# Avalanche C-Chain RPC read
+
+Recorded on 3 Dec 2026, 13:26:03 EET (Asia/Nicosia). These were read-only JSON-RPC calls (`eth_chainId` and `eth_blockNumber`). No keys were used. Nothing was signed or sent.
+
+Chain ids and RPC hosts were taken from Avalanche's Primary Network page:
+
+https://docs.avax.network/docs/primary-network
+
+(Also listed on https://build.avax.network/docs/primary-network. The C-Chain RPC page at https://docs.avax.network/docs/rpcs/c-chain, also at https://build.avax.network/docs/rpcs/c-chain, lists the same chain ids: 43114 on mainnet and 43113 on Fuji.)
+
+## Avalanche C-Chain (mainnet)
+
+- Chain id in the docs: 43114 (0xA86A)
+- RPC host: https://api.avax.network/ext/bc/C/rpc
+- Request: `{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}`
+- Response: `{"jsonrpc":"2.0","id":1,"result":"0xa86a"}`
+- `0xa86a` is 43114
+- `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0x615a2ee"}` (block 102081262)
+
+## Avalanche Fuji testnet
+
+- Chain id in the docs: 43113 (0xA869)
+- RPC host: https://api.avax-test.network/ext/bc/C/rpc
+- Request: `{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}`
+- Response: `{"jsonrpc":"2.0","id":1,"result":"0xa869"}`
+- `0xa869` is 43113
+- `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0x3b25f30"}` (block 62021424)
+
+## CLI run against WAVAX (C-Chain)
+
+At 13:26:48 EET (Asia/Nicosia) on 3 Dec 2026, the local CLI was pointed at the same C-Chain host, read-only, with `--chain avalanche` and `--log-window 1`. Contract `0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7` (WAVAX, listed on https://docs.avax.network/explorer/mainnet/c-chain/address/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7; also on https://docs.avax.network/explorer/mainnet/token).
+
+Reported:
+
+- `chain.preset`: avalanche
+- `chain.expected_chain_id`: 43114
+- `chain.reported_chain_id`: 43114
+- `chain.mismatch`: false
+- `rpc_host`: https://api.avax.network (the report prints only the scheme and host; the endpoint used was https://api.avax.network/ext/bc/C/rpc)
+- `bytecode.present`: true (`size_bytes` 3249)
+- `erc20.name`: Wrapped AVAX
+- `erc20.symbol`: WAVAX
+- `erc20.decimals`: 18
+- `warnings`: none

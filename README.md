@@ -7,7 +7,7 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
-This project is not affiliated with Golem, BNB Chain, or Flow.
+This project is not affiliated with Golem, BNB Chain, Flow, or Avalanche.
 
 ## What it checks
 
@@ -24,7 +24,7 @@ Given a contract address and a JSON-RPC endpoint, the default path reports:
 
 Unreadable items go under **Not checked** in the report, with the reason.
 
-`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
 
 ## Limits
 
@@ -112,6 +112,24 @@ python3 -m evm_token_check 0xYourContractAddress \
   --chain flow-testnet --rpc-url https://testnet.evm.nodes.onflow.org
 ```
 
+### Avalanche C-Chain (chain id 43114)
+
+Wrapped AVAX (WAVAX) is shown as a well-known ERC-20 on Avalanche C-Chain. The chain id and RPC host below come from Avalanche's [Primary Network](https://docs.avax.network/docs/primary-network) page (also at [build.avax.network](https://build.avax.network/docs/primary-network)). The contract address comes from Avalanche's [C-Chain explorer page for WAVAX](https://docs.avax.network/explorer/mainnet/c-chain/address/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7) (the same contract is listed on the [AVAX token page](https://docs.avax.network/explorer/mainnet/token)). There is still no built-in default endpoint; pass the host with `--rpc-url` or `EVM_TOKEN_CHECK_RPC_URL`.
+
+```bash
+python3 -m evm_token_check 0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7 \
+  --chain avalanche --rpc-url https://api.avax.network/ext/bc/C/rpc
+```
+
+### Avalanche Fuji testnet (chain id 43113)
+
+The chain id and RPC host below also come from Avalanche's [Primary Network](https://docs.avax.network/docs/primary-network) page.
+
+```bash
+python3 -m evm_token_check 0xYourContractAddress \
+  --chain avalanche-fuji --rpc-url https://api.avax-test.network/ext/bc/C/rpc
+```
+
 ### Any EVM chain
 
 ```bash
@@ -126,7 +144,7 @@ python3 -m evm_token_check 0xYourContractAddress --chain 137 --rpc-url "$EVM_TOK
 |---|---|
 | `address` | Contract address, 0x-prefixed, 20 bytes (required). |
 | `--rpc-url URL` | JSON-RPC endpoint. If omitted, `EVM_TOKEN_CHECK_RPC_URL` is used. Required in one of those two forms. |
-| `--chain NAME_OR_ID` | Expected chain preset: `ethereum` (1), `bsc` (56), `flow` (747), `flow-testnet` (545), or a numeric chain id. When set, `eth_chainId` is compared and a mismatch is warned. Omit to accept any EVM chain. |
+| `--chain NAME_OR_ID` | Expected chain preset: `ethereum` (1), `bsc` (56), `flow` (747), `flow-testnet` (545), `avalanche` (43114), `avalanche-fuji` (43113), or a numeric chain id. When set, `eth_chainId` is compared and a mismatch is warned. Omit to accept any EVM chain. |
 | `--json` | Print JSON (`indent=2`) instead of Markdown. |
 | `--log-window BLOCKS` | Bounded Transfer-log window, in blocks, ending at the latest block. Default 2000. Allowed range is 1–100000. |
 | `--timeout SECONDS` | Per-request timeout. Default 20. |

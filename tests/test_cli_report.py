@@ -22,6 +22,10 @@ class ParseChainTests(NoNetworkTestCase):
         self.assertEqual(parse_chain("FLOW"), ("flow", 747))
         self.assertEqual(parse_chain("flow-testnet"), ("flow-testnet", 545))
         self.assertEqual(parse_chain("FLOW-TESTNET"), ("flow-testnet", 545))
+        self.assertEqual(parse_chain("avalanche"), ("avalanche", 43114))
+        self.assertEqual(parse_chain("AVALANCHE"), ("avalanche", 43114))
+        self.assertEqual(parse_chain("avalanche-fuji"), ("avalanche-fuji", 43113))
+        self.assertEqual(parse_chain("AVALANCHE-FUJI"), ("avalanche-fuji", 43113))
 
     def test_numeric(self):
         self.assertEqual(parse_chain("137"), (None, 137))
@@ -200,6 +204,25 @@ class CliTests(NoNetworkTestCase):
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("id 545", out)
+
+    def test_chain_avalanche_and_avalanche_fuji(self):
+        rpc = ScriptedRpc(_base_responses(chain="0xa86a"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "avalanche", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 43114", out)
+
+        rpc = ScriptedRpc(_base_responses(chain="0xa869"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "avalanche-fuji", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 43113", out)
 
     def test_unknown_chain_exits_2(self):
         code, _out, err = self._run(
