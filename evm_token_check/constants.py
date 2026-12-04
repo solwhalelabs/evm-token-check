@@ -79,6 +79,7 @@ CHAIN_PRESETS = {
     "avalanche": 43114,
     "avalanche-fuji": 43113,
     "taiko": 167000,
+    "sonic": 146,
 }
 
 ENV_RPC_URL = "EVM_TOKEN_CHECK_RPC_URL"

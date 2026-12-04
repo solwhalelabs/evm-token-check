@@ -106,3 +106,20 @@ https://docs.taiko.xyz/quickstart/connect
 - Response: `{"jsonrpc":"2.0","id":1,"result":"0x28c58"}`
 - `0x28c58` is 167000
 - `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0xe32e0c"}` (block 14888460)
+
+# Sonic RPC read
+
+Recorded on 4 Dec 2026, 23:52:05 EET (Asia/Nicosia). These were read-only JSON-RPC calls (`eth_chainId` and `eth_blockNumber`). No keys were used. Nothing was signed or sent.
+
+The chain id, RPC host, and explorer were taken from Sonic's Getting Started page:
+
+https://docs.soniclabs.com/sonic/build-on-sonic/getting-started
+
+## Sonic (mainnet)
+
+- Chain id in the docs: 146 (0x92)
+- RPC host: https://rpc.soniclabs.com
+- Request: `{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}`
+- Response: `{"jsonrpc":"2.0","id":1,"result":"0x92"}`
+- `0x92` is 146
+- `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0x4fb61eb"}` (block 83583467)

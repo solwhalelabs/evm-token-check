@@ -7,7 +7,7 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
-This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, or Taiko.
+This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, or Sonic.
 
 ## Install and quick start
 
@@ -39,7 +39,7 @@ Given a contract address and a JSON-RPC endpoint, the default path reports:
 
 Unreadable items go under **Not checked** in the report, with the reason.
 
-`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. `--chain sonic` expects chain id 146. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
 
 ## Limits
 
@@ -152,6 +152,15 @@ The chain id, RPC host, and explorer below come from Taiko's [Connect to Taiko](
 ```bash
 python3 -m evm_token_check 0xYourContractAddress \
   --chain taiko --rpc-url https://rpc.mainnet.taiko.xyz
+```
+
+### Sonic mainnet (chain id 146)
+
+The chain id, RPC host, and explorer below come from Sonic's [Getting Started](https://docs.soniclabs.com/sonic/build-on-sonic/getting-started) page. Contracts can be looked up on [SonicScan](https://sonicscan.org). There is still no built-in default endpoint; pass the host with `--rpc-url` or `EVM_TOKEN_CHECK_RPC_URL`.
+
+```bash
+python3 -m evm_token_check 0xYourContractAddress \
+  --chain sonic --rpc-url https://rpc.soniclabs.com
 ```
 
 ### Any EVM chain
