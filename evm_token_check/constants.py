@@ -78,6 +78,7 @@ CHAIN_PRESETS = {
     "flow-testnet": 545,
     "avalanche": 43114,
     "avalanche-fuji": 43113,
+    "taiko": 167000,
 }
 
 ENV_RPC_URL = "EVM_TOKEN_CHECK_RPC_URL"

@@ -87,3 +87,22 @@ Reported:
 - `erc20.symbol`: WAVAX
 - `erc20.decimals`: 18
 - `warnings`: none
+
+# Taiko Alethia RPC read
+
+Recorded on 4 Dec 2026, 23:52:04 EET (Asia/Nicosia). These were read-only JSON-RPC calls (`eth_chainId` and `eth_blockNumber`). No keys were used. Nothing was signed or sent.
+
+The chain id, RPC host, and explorer were taken from Taiko's Connect to Taiko page:
+
+https://docs.taiko.xyz/quickstart/connect
+
+(The same values are listed on https://docs.taiko.xyz/SKILL.md: chain id 167000, hex 0x28C58, explorer https://taikoscan.io.)
+
+## Taiko Alethia (mainnet)
+
+- Chain id in the docs: 167000 (0x28C58)
+- RPC host: https://rpc.mainnet.taiko.xyz
+- Request: `{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}`
+- Response: `{"jsonrpc":"2.0","id":1,"result":"0x28c58"}`
+- `0x28c58` is 167000
+- `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0xe32e0c"}` (block 14888460)

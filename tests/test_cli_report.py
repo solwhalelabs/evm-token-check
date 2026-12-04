@@ -26,6 +26,8 @@ class ParseChainTests(NoNetworkTestCase):
         self.assertEqual(parse_chain("AVALANCHE"), ("avalanche", 43114))
         self.assertEqual(parse_chain("avalanche-fuji"), ("avalanche-fuji", 43113))
         self.assertEqual(parse_chain("AVALANCHE-FUJI"), ("avalanche-fuji", 43113))
+        self.assertEqual(parse_chain("taiko"), ("taiko", 167000))
+        self.assertEqual(parse_chain("TAIKO"), ("taiko", 167000))
 
     def test_numeric(self):
         self.assertEqual(parse_chain("137"), (None, 137))
@@ -223,6 +225,16 @@ class CliTests(NoNetworkTestCase):
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("id 43113", out)
+
+    def test_chain_taiko(self):
+        rpc = ScriptedRpc(_base_responses(chain="0x28c58"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "taiko", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 167000", out)
 
     def test_unknown_chain_exits_2(self):
         code, _out, err = self._run(

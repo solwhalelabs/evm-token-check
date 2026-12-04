@@ -337,6 +337,19 @@ class InspectTests(NoNetworkTestCase):
         self.assertEqual(report["chain"]["reported_chain_id"], 43113)
         self.assertEqual(report["warnings"], [])
 
+    def test_taiko_preset_matches(self):
+        report = inspect(
+            ScriptedRpc(_base_responses(chain="0x28c58")),
+            TOKEN,
+            now=NOW,
+            chain_preset="taiko",
+            expected_chain_id=167000,
+        )
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["preset"], "taiko")
+        self.assertEqual(report["chain"]["reported_chain_id"], 167000)
+        self.assertEqual(report["warnings"], [])
+
     def test_any_chain_without_preset(self):
         report = inspect(ScriptedRpc(_base_responses(chain="0x89")), TOKEN, now=NOW)
         self.assertEqual(report["chain"]["reported_chain_id"], 137)
@@ -435,6 +448,20 @@ class InspectTests(NoNetworkTestCase):
         self.assertFalse(report["chain"]["mismatch"])
         self.assertEqual(report["chain"]["reported_chain_id"], 43113)
         self.assertEqual(report["chain"]["preset"], "avalanche-fuji")
+
+    def test_recorded_taiko_fixture(self):
+        report = inspect(
+            ScriptedRpc(load_fixture("taiko_erc20_sample.json")),
+            TOKEN,
+            now=NOW,
+            expected_chain_id=167000,
+            chain_preset="taiko",
+        )
+        self.assertEqual(report["erc20"]["symbol"], "USDC")
+        self.assertTrue(report["bytecode"]["present"])
+        self.assertFalse(report["chain"]["mismatch"])
+        self.assertEqual(report["chain"]["reported_chain_id"], 167000)
+        self.assertEqual(report["chain"]["preset"], "taiko")
 
     def test_no_forbidden_methods_are_issued(self):
         rpc = ScriptedRpc(_base_responses())

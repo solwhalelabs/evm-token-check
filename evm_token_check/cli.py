@@ -32,7 +32,7 @@ def parse_chain(value: str):
     if text.isdigit():
         return None, int(text, 10)
     raise argparse.ArgumentTypeError(
-        "unknown --chain value %r (use ethereum, bsc, flow, flow-testnet, avalanche, avalanche-fuji, or a numeric chain id)" % value
+        "unknown --chain value %r (use ethereum, bsc, flow, flow-testnet, avalanche, avalanche-fuji, taiko, or a numeric chain id)" % value
     )
 
 
@@ -60,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "Expected chain preset: ethereum (1), bsc (56), flow (747), "
             "flow-testnet (545), avalanche (43114), avalanche-fuji (43113), "
-            "or a numeric chain id. "
+            "taiko (167000), or a numeric chain id. "
             "When set, eth_chainId is compared and a mismatch is warned. "
             "Omit to accept any EVM chain."
         ),
