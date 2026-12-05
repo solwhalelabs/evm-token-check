@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evm-token-check"
-version = "0.1.0"
+version = "0.2.0"
 description = "Read-only CLI that lists factual EVM token and contract fields from JSON-RPC reads."
 readme = "README.md"
 license = { text = "MIT" }

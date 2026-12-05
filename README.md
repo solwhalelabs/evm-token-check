@@ -277,7 +277,7 @@ python3 -m evm_token_check 0xYourContractAddress --chain 137 --rpc-url "$EVM_TOK
 | `--log-window BLOCKS` | Bounded Transfer-log window, in blocks, ending at the latest block. Default 2000. Allowed range is 1–100000. |
 | `--timeout SECONDS` | Per-request timeout. Default 20. |
 | `--out FILE` | Write the report to `FILE` instead of stdout. |
-| `--version` | Print `evm-token-check 0.1.0` and exit. |
+| `--version` | Print `evm-token-check 0.2.0` and exit. |
 
 Exit codes: `0` a report was written (a chain-id mismatch is a warning, not a failure), `2` an error (invalid address, missing or bad RPC URL, `--log-window` or `--timeout` out of range, or an RPC failure that stopped the run). Failures of individual reads are listed under `not_checked` and do not fail the process.
 
