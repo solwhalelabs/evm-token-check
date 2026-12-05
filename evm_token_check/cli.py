@@ -216,7 +216,7 @@ def stock_main(argv, rpc=None, api_get=None, now=None, stdout=None, stderr=None,
         include_summary=args.all,
     )
     for query in report["not_found"]:
-        print("warning: %s not found in the Tokenized Stocks API" % query, file=stderr)
+        print("warning: %s not found in the Tokenized Stocks API" % stocks._esc(query), file=stderr)
     text = stocks.render_json(report) if args.json else stocks.render_text(report)
     code = _write(text, args, stdout, stderr)
     if code:

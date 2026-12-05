@@ -257,3 +257,72 @@ class SyntheticTests(NoNetworkTestCase):
         self.assertEqual(stocks.decode_uint_array(hex_to_bytes(array_word([0, 3]))), [0, 3])
         with self.assertRaises(ValueError):
             stocks.decode_uint_array(b"\x00" * 10)
+
+
+class HardeningTests(NoNetworkTestCase):
+    def test_render_escapes_control_characters(self):
+        rec = dict(SYNTH, symbol="EVILc", name="Evil\x1b]0;x\x07Inc\nInjected|line")
+        report = stocks.build_report([rec], ["EVILc"], SYNTH_NOW)
+        text = stocks.render_text(report)
+        self.assertNotIn("\x1b", text)
+        self.assertNotIn("\x07", text)
+        heading = [ln for ln in text.splitlines() if ln.startswith("## EVILc")]
+        self.assertEqual(len(heading), 1)
+        self.assertIn("\\x1b", heading[0])
+        self.assertIn("\\x07", heading[0])
+        self.assertIn("\\x0a", heading[0])
+        self.assertIn("\\|", heading[0])
+        self.assertNotIn("Injected|line", text)
+        self.assertFalse(any(ln.startswith("Injected") for ln in text.splitlines()))
+
+    def test_not_found_warning_is_escaped(self):
+        code, _out, err = run_stock(["Evil\x1b]0;x\x07\nfoo"])
+        self.assertEqual(code, 1)
+        self.assertNotIn("\x1b", err)
+        self.assertNotIn("\x07", err)
+        self.assertIn("\\x1b", err)
+        self.assertIn("\\x07", err)
+        self.assertIn("\\x0a", err)
+
+    def test_paused_features_string_ints(self):
+        rec = dict(SYNTH, paused_features=["1", "2"])
+        addr = rec["contract_address"]
+        rpc = ScriptedRpc(onchain_responses(addr, supply_raw=1050000000, paused=[1, 2]))
+        tok = stocks.build_report([rec], ["TESTc"], SYNTH_NOW, rpc=rpc)["tokens"][0]
+        self.assertEqual(tok["paused_features"]["api"], [1, 2])
+        self.assertEqual(tok["paused_features"]["api_names"], ["MINT", "BURN"])
+        self.assertTrue(tok["paused_features"]["matches_api"])
+        self.assertTrue(any("MINT, BURN" in f for f in tok["flags"]))
+
+    def test_paused_features_unreadable_flagged(self):
+        rec = dict(SYNTH, paused_features=["nope"])
+        addr = rec["contract_address"]
+        rpc = ScriptedRpc(onchain_responses(addr, supply_raw=1050000000, paused=[1]))
+        tok = stocks.build_report([rec], ["TESTc"], SYNTH_NOW, rpc=rpc)["tokens"][0]
+        self.assertIsNone(tok["paused_features"]["matches_api"])
+        self.assertTrue(any("paused_features in API record not readable" in f for f in tok["flags"]))
+
+    def test_bad_numbers_flagged(self):
+        rec = dict(SYNTH, total_supply="not-a-number", multiplier="??")
+        tok = stocks.token_report(rec, SYNTH_NOW, 24.0)
+        self.assertIsNone(tok["supply"]["api_token_units"])
+        self.assertIsNone(tok["supply"]["api_shares_equivalent"])
+        self.assertFalse(tok["multiplier"]["adjusted"])
+        flags = " ".join(tok["flags"])
+        self.assertIn("total_supply in API record not readable", flags)
+        self.assertIn("multiplier in API record not readable", flags)
+        stocks.render_text(stocks.build_report([rec], ["TESTc"], SYNTH_NOW))
+
+    def test_missing_contract_address_skipped(self):
+        rec = {"symbol": "TESTc", "name": "Test record", "decimals": 8, "multiplier": 1}
+        report = stocks.build_report([rec], ["TESTc"], SYNTH_NOW)
+        self.assertEqual(report["tokens"], [])
+        self.assertEqual(report["not_found"], [])
+        self.assertTrue(any("no contract_address" in i["reason"] for i in report["not_checked"]))
+
+    def test_redirects_refused(self):
+        handler = stocks.NoRedirectHandler()
+        req = __import__("urllib.request").request.Request(stocks.API_URL)
+        with self.assertRaises(stocks.ApiError) as ctx:
+            handler.redirect_request(req, None, 302, "Found", {}, "https://example.com/other")
+        self.assertIn("redirect", str(ctx.exception).lower())

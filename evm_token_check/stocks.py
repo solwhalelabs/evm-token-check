@@ -13,6 +13,7 @@ wallet or routes orders.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -60,6 +61,40 @@ NOT_ADVICE = (
 class ApiError(Exception):
     pass
 
+_CTRL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
+
+
+def _esc(value):
+    """Replace control and bidi characters, and escape '|' for Markdown tables."""
+    return _CTRL.sub(
+        lambda m: "\\x%02x" % ord(m.group()) if ord(m.group()) < 256 else "\\u%04x" % ord(m.group()),
+        str(value),
+    ).replace("|", "\\|")
+
+
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ApiError("refusing HTTP redirect from the Tokenized Stocks API")
+
+
+def _default_opener():
+    return urllib.request.build_opener(NoRedirectHandler()).open
+
+
+def _as_float(value):
+    if isinstance(value, bool) or value is None or value == "":
+        raise ValueError("not a number")
+    return float(value)
+
+
+def _to_int_list(values):
+    out = []
+    for v in values or []:
+        if isinstance(v, bool):
+            raise ValueError("bool is not an integer")
+        out.append(int(v))
+    return out
+
 
 def _validate_api_url(url: str) -> str:
     parts = urllib.parse.urlsplit(url)
@@ -75,7 +110,7 @@ def http_get_json(url: str, timeout: float = 20.0, opener=None):
         "Accept": "application/json",
         "User-Agent": "evm-token-check/%s" % __version__,
     })
-    opener = opener or urllib.request.urlopen
+    opener = opener or _default_opener()
     try:
         with opener(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode())
@@ -180,29 +215,51 @@ def token_report(record, now, nav_max_age_hours, onchain=None):
     flags = []
     decimals = record.get("decimals")
     # Docs: default-valued scalars and empty arrays can be omitted.
-    api_supply = float(record.get("total_supply", 0) or 0)
+    raw_supply = record.get("total_supply", 0)
+    api_supply = 0.0
+    if raw_supply not in (None, ""):
+        try:
+            api_supply = _as_float(raw_supply)
+        except (TypeError, ValueError):
+            api_supply = None
+            flags.append("total_supply in API record not readable")
+
     api_mult = record.get("multiplier")
-    api_paused = list(record.get("paused_features") or [])
+    api_mult_f = None
+    if api_mult is None or api_mult == "":
+        flags.append("multiplier missing from API record")
+    else:
+        try:
+            api_mult_f = _as_float(api_mult)
+        except (TypeError, ValueError):
+            flags.append("multiplier in API record not readable")
+
+    raw_paused = list(record.get("paused_features") or [])
+    paused_ok = True
+    try:
+        api_paused = _to_int_list(raw_paused)
+    except (TypeError, ValueError):
+        api_paused = raw_paused
+        paused_ok = False
+        flags.append("paused_features in API record not readable")
 
     multiplier = {
         "api": api_mult,
-        "adjusted": (api_mult is not None and not _close(float(api_mult), 1.0)),
+        "adjusted": (api_mult_f is not None and not _close(api_mult_f, 1.0)),
         "onchain": None,
         "matches_api": None,
     }
-    if api_mult is None:
-        flags.append("multiplier missing from API record")
-    elif multiplier["adjusted"]:
+    if api_mult_f is not None and multiplier["adjusted"]:
         flags.append("multiplier is %s: token units are not 1:1 with shares" % api_mult)
 
     paused = {
         "api": api_paused,
-        "api_names": feature_names(api_paused),
+        "api_names": feature_names(api_paused) if paused_ok else [str(v) for v in api_paused],
         "onchain": None,
         "onchain_names": None,
         "matches_api": None,
     }
-    if api_paused:
+    if paused_ok and api_paused:
         flags.append("paused on token contract (API): %s" % ", ".join(paused["api_names"]))
 
     nav_time = _parse_time(record.get("nav_price_updated_at"))
@@ -231,7 +288,8 @@ def token_report(record, now, nav_max_age_hours, onchain=None):
     supply = {
         "api_token_units": api_supply,
         "api_shares_equivalent": (
-            round(api_supply * float(api_mult), 8) if api_mult is not None else None),
+            round(api_supply * api_mult_f, 8)
+            if api_supply is not None and api_mult_f is not None else None),
         "onchain_raw": None,
         "onchain_token_units": None,
         "difference_token_units": None,
@@ -243,7 +301,7 @@ def token_report(record, now, nav_max_age_hours, onchain=None):
         if dec is not None and decimals is not None and dec != decimals:
             flags.append("on-chain decimals %s differ from API decimals %s" % (dec, decimals))
         raw = onchain.get("total_supply_raw")
-        if raw is not None and dec is not None:
+        if raw is not None and dec is not None and api_supply is not None:
             units = raw / (10 ** dec)
             supply["onchain_raw"] = str(raw)
             supply["onchain_token_units"] = units
@@ -255,18 +313,19 @@ def token_report(record, now, nav_max_age_hours, onchain=None):
         wad = onchain.get("multiplier_wad")
         if wad is not None:
             multiplier["onchain"] = wad / WAD
-            if api_mult is not None:
-                multiplier["matches_api"] = _close(wad / WAD, float(api_mult), rel=1e-12)
+            if api_mult_f is not None:
+                multiplier["matches_api"] = _close(wad / WAD, api_mult_f, rel=1e-12)
                 if not multiplier["matches_api"]:
                     flags.append("on-chain multiplier %s differs from API %s" % (wad / WAD, api_mult))
         values = onchain.get("paused_features")
         if values is not None:
             paused["onchain"] = values
             paused["onchain_names"] = feature_names(values)
-            paused["matches_api"] = sorted(values) == sorted(api_paused)
-            if not paused["matches_api"]:
-                flags.append("on-chain pausedFeatures %s differ from API %s"
-                             % (paused["onchain_names"], paused["api_names"]))
+            if paused_ok:
+                paused["matches_api"] = sorted(values) == sorted(api_paused)
+                if not paused["matches_api"]:
+                    flags.append("on-chain pausedFeatures %s differ from API %s"
+                                 % (paused["onchain_names"], paused["api_names"]))
 
     return {
         "symbol": record.get("symbol"),
@@ -288,7 +347,7 @@ def summarize(records, now, nav_max_age_hours):
     rows = [token_report(r, now, nav_max_age_hours) for r in records]
     return {
         "tokens": len(rows),
-        "with_supply": sum(1 for r in rows if r["supply"]["api_token_units"] > 0),
+        "with_supply": sum(1 for r in rows if (r["supply"]["api_token_units"] or 0) > 0),
         "multiplier_adjusted": sorted(r["symbol"] for r in rows if r["multiplier"]["adjusted"]),
         "with_paused_features": sorted(r["symbol"] for r in rows if r["paused_features"]["api"]),
         "with_nav": sum(1 for r in rows if r["nav"]["status"] != "no NAV data"),
@@ -324,14 +383,27 @@ def build_report(records, queries, now, nav_max_age_hours=DEFAULT_NAV_MAX_AGE_HO
             missing.append(query)
             continue
         for record in found:
+            addr = record.get("contract_address")
+            if not addr:
+                not_checked.append({
+                    "item": record.get("symbol") or query,
+                    "reason": "API record has no contract_address",
+                })
+                continue
             onchain = None
             if use_rpc:
                 local = []
-                onchain = read_onchain(rpc, normalize_address(record["contract_address"]), local)
+                onchain = read_onchain(rpc, normalize_address(addr), local)
                 for item in local:
                     item["item"] = "%s %s" % (record.get("symbol"), item["item"])
                 not_checked.extend(local)
-            tokens.append(token_report(record, now, nav_max_age_hours, onchain))
+            try:
+                tokens.append(token_report(record, now, nav_max_age_hours, onchain))
+            except (TypeError, ValueError) as exc:
+                not_checked.append({
+                    "item": record.get("symbol") or query,
+                    "reason": "API record not readable: %s" % exc,
+                })
 
     report = {
         "schema": STOCK_SCHEMA_ID,
@@ -350,7 +422,9 @@ def build_report(records, queries, now, nav_max_age_hours=DEFAULT_NAV_MAX_AGE_HO
 
 
 def _fmt(value, missing="not in API record"):
-    return missing if value is None or value == "" else str(value)
+    if value is None or value == "":
+        return missing
+    return _esc(value)
 
 
 def _yes_no(value):
@@ -374,7 +448,7 @@ def render_text(report) -> str:
         "",
     ]
     def _names(items):
-        return "%s (%s)" % (len(items), ", ".join(items)) if items else "0"
+        return "%s (%s)" % (len(items), ", ".join(_esc(i) for i in items)) if items else "0"
 
     summary = report.get("summary")
     if summary:
@@ -391,9 +465,9 @@ def render_text(report) -> str:
     for tok in report["tokens"]:
         m, p, n, s = tok["multiplier"], tok["paused_features"], tok["nav"], tok["supply"]
         lines += [
-            "## %s: %s" % (tok["symbol"], tok["name"]),
+            "## %s: %s" % (_esc(tok["symbol"]), _esc(tok["name"])),
             "",
-            "- Contract: `%s` (decimals %s)" % (tok["contract_address"], _fmt(tok["decimals"])),
+            "- Contract: `%s` (decimals %s)" % (_esc(tok["contract_address"]), _fmt(tok["decimals"])),
             "- ISIN: %s; ADGM ISIN: %s; first mint: %s" % (
                 _fmt(tok["isin"]), _fmt(tok["adgm_isin"]), _fmt(tok["first_mint_date"])),
             "",
@@ -402,26 +476,27 @@ def render_text(report) -> str:
             "| Multiplier (token units x multiplier = shares) | %s | %s | %s |" % (
                 _fmt(m["api"]), _fmt(m["onchain"], "not checked"), _yes_no(m["matches_api"])),
             "| Paused features | %s | %s | %s |" % (
-                ", ".join(p["api_names"]) or "none",
-                "not checked" if p["onchain"] is None else (", ".join(p["onchain_names"]) or "none"),
+                ", ".join(_esc(n) for n in p["api_names"]) or "none",
+                "not checked" if p["onchain"] is None else (", ".join(_esc(n) for n in p["onchain_names"]) or "none"),
                 _yes_no(p["matches_api"])),
             "| Total supply (token units) | %s | %s | %s |" % (
-                s["api_token_units"], _fmt(s["onchain_token_units"], "not checked"),
+                _fmt(s["api_token_units"]), _fmt(s["onchain_token_units"], "not checked"),
                 _yes_no(s["matches_api"])),
             "| Shares equivalent (API supply x multiplier) | %s | | |" % _fmt(s["api_shares_equivalent"]),
             "| NAV/reference value | %s | | |" % _fmt(n["price"]),
             "| NAV updated at | %s | | |" % _fmt(n["updated_at"]),
             "| NAV age | %s | | %s |" % (
-                "%s h" % n["age_hours"] if n["age_hours"] is not None else "n/a", n["status"]),
+                _esc("%s h" % n["age_hours"]) if n["age_hours"] is not None else "n/a",
+                _esc(n["status"])),
             "",
-            "Flags: %s" % ("; ".join(tok["flags"]) if tok["flags"] else "none"),
+            "Flags: %s" % ("; ".join(_esc(f) for f in tok["flags"]) if tok["flags"] else "none"),
             "",
         ]
     if report["not_found"]:
-        lines += ["## Not found in the API", ""] + ["- %s" % q for q in report["not_found"]] + [""]
+        lines += ["## Not found in the API", ""] + ["- %s" % _esc(q) for q in report["not_found"]] + [""]
     if report["not_checked"]:
         lines += ["## Not checked", ""] + [
-            "- %s: %s" % (i["item"], i["reason"]) for i in report["not_checked"]] + [""]
+            "- %s: %s" % (_esc(i["item"]), _esc(i["reason"])) for i in report["not_checked"]] + [""]
     lines += [
         "NAV is a Chainlink-based reference value, not a live bid/ask or execution price. "
         "Feeds hold their last value outside market hours, so weekend ages are often large.",
