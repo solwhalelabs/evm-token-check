@@ -228,7 +228,7 @@ class SyntheticTests(NoNetworkTestCase):
     def test_api_url_allow_list(self):
         for bad in ("http://api.coinbase.com/v1/tokenized-stocks",
                     "https://example.com/v1/tokenized-stocks",
-                    "https://api.coinbase.com/v2/other"):
+                    "https://api.coinbase.com/other"):
             with self.assertRaises(stocks.ApiError):
                 stocks.http_get_json(bad, opener=lambda *a, **k: None)
 
