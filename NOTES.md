@@ -123,3 +123,27 @@ https://docs.soniclabs.com/sonic/build-on-sonic/getting-started
 - Response: `{"jsonrpc":"2.0","id":1,"result":"0x92"}`
 - `0x92` is 146
 - `eth_blockNumber` on the same host at the same time returned `{"jsonrpc":"2.0","id":2,"result":"0x4fb61eb"}` (block 83583467)
+
+# Base, Arbitrum, Optimism and Robinhood Chain RPC reads
+
+Recorded on 5 Dec 2026, 23:05:06 to 23:05:09 EET (Asia/Nicosia). These were read-only JSON-RPC calls (`eth_chainId` and `eth_blockNumber`) with no keys. Nothing was signed or sent.
+
+Sources for chain ids, RPC hosts and explorers:
+
+- Base: https://docs.base.org/base-chain/quickstart/connecting-to-base
+- Arbitrum: https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers
+- Optimism: https://docs.optimism.io/superchain/networks
+- Robinhood Chain: https://docs.robinhood.com/chain/connecting/ and https://docs.robinhood.com/chain/add-network-to-wallet/ (mainnet 4663 and testnet 46630 are both listed; Robinhood's newsroom post of 1 Jul 2026 announced the mainnet launch)
+
+| Preset | Chain id in the docs | RPC host | `eth_chainId` result | Match | `eth_blockNumber` result |
+|---|---|---|---|---|---|
+| `base` | 8453 | https://mainnet.base.org | `0x2105 (8453)` | yes | `0x3f7cd85` (block 66571653) |
+| `base-sepolia` | 84532 | https://sepolia.base.org | `0x14a34 (84532)` | yes | `0x40c49cc` (block 67914188) |
+| `arbitrum` | 42161 | https://arb1.arbitrum.io/rpc | `0xa4b1 (42161)` | yes | `0x1f9fcbd1` (block 530566097) |
+| `arbitrum-sepolia` | 421614 | https://sepolia-rollup.arbitrum.io/rpc | `0x66eee (421614)` | yes | `0x13fc74c4` (block 335312068) |
+| `optimism` | 10 | https://mainnet.optimism.io | `0xa (10)` | yes | `0x9905165` (block 160452965) |
+| `optimism-sepolia` | 11155420 | https://sepolia.optimism.io | `0xaa37dc (11155420)` | yes | `0x31ed06c` (block 52351084) |
+| `robinhood` | 4663 | https://rpc.mainnet.chain.robinhood.com | `0x1237 (4663)` | yes | `0x7ce1caa` (block 130948266) |
+| `robinhood-testnet` | 46630 | https://rpc.testnet.chain.robinhood.com | `0xb626 (46630)` | yes | `0x99f7bee` (block 161446894) |
+
+The offline fixtures `tests/fixtures/*_recorded.json` for these presets were recorded right after, at about 23:10 EET, from live read-only CLI runs with `--log-window 1`. Only JSON-RPC method, params and result (or error) are stored.

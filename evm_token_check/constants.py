@@ -80,6 +80,69 @@ CHAIN_PRESETS = {
     "avalanche-fuji": 43113,
     "taiko": 167000,
     "sonic": 146,
+    "base": 8453,
+    "base-sepolia": 84532,
+    "arbitrum": 42161,
+    "arbitrum-sepolia": 421614,
+    "optimism": 10,
+    "optimism-sepolia": 11155420,
+    "robinhood": 4663,
+    "robinhood-testnet": 46630,
+}
+
+# Reference details for the newer presets: network name, an RPC host that
+# needs no key, the block explorer, and the page the values were taken from.
+# The RPC host is only a suggestion printed by --list-chains; the tool still
+# uses the endpoint you pass with --rpc-url (or the environment variable).
+CHAIN_INFO = {
+    "base": {
+        "network": "Base mainnet",
+        "rpc": "https://mainnet.base.org",
+        "explorer": "https://basescan.org",
+        "source": "https://docs.base.org/base-chain/quickstart/connecting-to-base",
+    },
+    "base-sepolia": {
+        "network": "Base Sepolia testnet",
+        "rpc": "https://sepolia.base.org",
+        "explorer": "https://sepolia.basescan.org",
+        "source": "https://docs.base.org/base-chain/quickstart/connecting-to-base",
+    },
+    "arbitrum": {
+        "network": "Arbitrum One",
+        "rpc": "https://arb1.arbitrum.io/rpc",
+        "explorer": "https://arbiscan.io",
+        "source": "https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers",
+    },
+    "arbitrum-sepolia": {
+        "network": "Arbitrum Sepolia testnet",
+        "rpc": "https://sepolia-rollup.arbitrum.io/rpc",
+        "explorer": "https://sepolia.arbiscan.io",
+        "source": "https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers",
+    },
+    "optimism": {
+        "network": "OP Mainnet",
+        "rpc": "https://mainnet.optimism.io",
+        "explorer": "https://explorer.optimism.io",
+        "source": "https://docs.optimism.io/superchain/networks",
+    },
+    "optimism-sepolia": {
+        "network": "OP Sepolia testnet",
+        "rpc": "https://sepolia.optimism.io",
+        "explorer": "https://testnet-explorer.optimism.io",
+        "source": "https://docs.optimism.io/superchain/networks",
+    },
+    "robinhood": {
+        "network": "Robinhood Chain mainnet",
+        "rpc": "https://rpc.mainnet.chain.robinhood.com",
+        "explorer": "https://robinhoodchain.blockscout.com",
+        "source": "https://docs.robinhood.com/chain/connecting/",
+    },
+    "robinhood-testnet": {
+        "network": "Robinhood Chain testnet",
+        "rpc": "https://rpc.testnet.chain.robinhood.com",
+        "explorer": "https://explorer.testnet.chain.robinhood.com",
+        "source": "https://docs.robinhood.com/chain/connecting/",
+    },
 }
 
 ENV_RPC_URL = "EVM_TOKEN_CHECK_RPC_URL"

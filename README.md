@@ -7,7 +7,7 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
-This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, or Sonic.
+This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, Sonic, Base, Coinbase, Arbitrum, Optimism, or Robinhood.
 
 ## Install and quick start
 
@@ -39,7 +39,7 @@ Given a contract address and a JSON-RPC endpoint, the default path reports:
 
 Unreadable items go under **Not checked** in the report, with the reason.
 
-`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. `--chain sonic` expects chain id 146. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. `--chain sonic` expects chain id 146. The Base, Arbitrum, Optimism and Robinhood Chain presets are listed in the table under [Base, Arbitrum, Optimism and Robinhood Chain](#base-arbitrum-optimism-and-robinhood-chain); `--list-chains` prints every preset. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
 
 ## Limits
 
@@ -48,7 +48,7 @@ Unreadable items go under **Not checked** in the report, with the reason.
 - When the address is a proxy, selectors found only in the proxy bytecode may not describe the implementation, and the other way around. The report says where each selector was found (`address`, `implementation`, or both).
 - Only EIP-1967 implementation and admin slots are read. Other proxy patterns, including EIP-1167 minimal proxies, are not decoded.
 - The Transfer log window is a sample for that block range, not a complete holder set. Unique `from` / `to` counts in the sample are not holdings.
-- `name` / `symbol` handle the usual ABI string and the older `bytes32` return shape. Other non-standard returns are listed under Not checked.
+- `name` / `symbol` handle the standard ABI string and the older `bytes32` return shape. Other non-standard returns are listed under Not checked.
 - The tool does not follow on-chain metadata URIs or identify who an owner is.
 
 ## Not checked
@@ -162,6 +162,93 @@ The chain id, RPC host, and explorer below come from Sonic's [Getting Started](h
 python3 -m evm_token_check 0xYourContractAddress \
   --chain sonic --rpc-url https://rpc.soniclabs.com
 ```
+
+### Base, Arbitrum, Optimism and Robinhood Chain
+
+Chain ids, RPC hosts and explorers below come from each network's own docs (linked in the table). On 5 Dec 2026 every RPC host in the table answered a read-only `eth_chainId` call with the listed chain id (log in [NOTES.md](NOTES.md)). These hosts need no key but are rate-limited, so use your own endpoint for regular use. The tool never picks an endpoint for you: pass it with `--rpc-url` or `EVM_TOKEN_CHECK_RPC_URL`.
+
+| `--chain` | Chain id | Network | RPC host (no key) | Explorer | Source |
+|---|---|---|---|---|---|
+| `base` | 8453 | Base mainnet | `https://mainnet.base.org` | [basescan.org](https://basescan.org) | [docs](https://docs.base.org/base-chain/quickstart/connecting-to-base) |
+| `base-sepolia` | 84532 | Base Sepolia testnet | `https://sepolia.base.org` | [sepolia.basescan.org](https://sepolia.basescan.org) | [docs](https://docs.base.org/base-chain/quickstart/connecting-to-base) |
+| `arbitrum` | 42161 | Arbitrum One | `https://arb1.arbitrum.io/rpc` | [arbiscan.io](https://arbiscan.io) | [docs](https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers) |
+| `arbitrum-sepolia` | 421614 | Arbitrum Sepolia testnet | `https://sepolia-rollup.arbitrum.io/rpc` | [sepolia.arbiscan.io](https://sepolia.arbiscan.io) | [docs](https://docs.arbitrum.io/build-decentralized-apps/reference/node-providers) |
+| `optimism` | 10 | OP Mainnet | `https://mainnet.optimism.io` | [explorer.optimism.io](https://explorer.optimism.io) | [docs](https://docs.optimism.io/superchain/networks) |
+| `optimism-sepolia` | 11155420 | OP Sepolia testnet | `https://sepolia.optimism.io` | [testnet-explorer.optimism.io](https://testnet-explorer.optimism.io) | [docs](https://docs.optimism.io/superchain/networks) |
+| `robinhood` | 4663 | Robinhood Chain mainnet | `https://rpc.mainnet.chain.robinhood.com` | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) | [docs](https://docs.robinhood.com/chain/connecting/) |
+| `robinhood-testnet` | 46630 | Robinhood Chain testnet | `https://rpc.testnet.chain.robinhood.com` | [explorer.testnet.chain.robinhood.com](https://explorer.testnet.chain.robinhood.com) | [docs](https://docs.robinhood.com/chain/connecting/) |
+
+#### Base mainnet (chain id 8453)
+
+```bash
+python3 -m evm_token_check 0x4200000000000000000000000000000000000006 \
+  --chain base --rpc-url https://mainnet.base.org --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/base_recorded.json`.
+
+#### Base Sepolia testnet (chain id 84532)
+
+```bash
+python3 -m evm_token_check 0x4200000000000000000000000000000000000006 \
+  --chain base-sepolia --rpc-url https://sepolia.base.org --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/base_sepolia_recorded.json`.
+
+#### Arbitrum One (chain id 42161)
+
+```bash
+python3 -m evm_token_check 0xaf88d065e77c8cC2239327C5EDb3A432268e5831 \
+  --chain arbitrum --rpc-url https://arb1.arbitrum.io/rpc --log-window 1
+```
+
+Reads USDC. A recorded copy of this run is in `tests/fixtures/arbitrum_recorded.json`.
+
+#### Arbitrum Sepolia testnet (chain id 421614)
+
+```bash
+python3 -m evm_token_check 0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d \
+  --chain arbitrum-sepolia --rpc-url https://sepolia-rollup.arbitrum.io/rpc --log-window 1
+```
+
+Reads USDC. A recorded copy of this run is in `tests/fixtures/arbitrum_sepolia_recorded.json`.
+
+#### OP Mainnet (chain id 10)
+
+```bash
+python3 -m evm_token_check 0x4200000000000000000000000000000000000006 \
+  --chain optimism --rpc-url https://mainnet.optimism.io --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/optimism_recorded.json`.
+
+#### OP Sepolia testnet (chain id 11155420)
+
+```bash
+python3 -m evm_token_check 0x4200000000000000000000000000000000000006 \
+  --chain optimism-sepolia --rpc-url https://sepolia.optimism.io --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/optimism_sepolia_recorded.json`.
+
+#### Robinhood Chain mainnet (chain id 4663)
+
+```bash
+python3 -m evm_token_check 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 \
+  --chain robinhood --rpc-url https://rpc.mainnet.chain.robinhood.com --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/robinhood_recorded.json`.
+
+#### Robinhood Chain testnet (chain id 46630)
+
+```bash
+python3 -m evm_token_check 0x33e4191705c386532ba27cBF171Db86919200B94 \
+  --chain robinhood-testnet --rpc-url https://rpc.testnet.chain.robinhood.com --log-window 1
+```
+
+Reads WETH. A recorded copy of this run is in `tests/fixtures/robinhood_testnet_recorded.json`.
 
 ### Any EVM chain
 

@@ -9,6 +9,7 @@ from . import __version__
 from .abi import normalize_address
 from .checks import inspect
 from .constants import (
+    CHAIN_INFO,
     CHAIN_PRESETS,
     DEFAULT_LOG_WINDOW,
     DEFAULT_TIMEOUT,
@@ -32,8 +33,23 @@ def parse_chain(value: str):
     if text.isdigit():
         return None, int(text, 10)
     raise argparse.ArgumentTypeError(
-        "unknown --chain value %r (use ethereum, bsc, flow, flow-testnet, avalanche, avalanche-fuji, taiko, sonic, or a numeric chain id)" % value
+        "unknown --chain value %r (use %s, or a numeric chain id)"
+        % (value, ", ".join(CHAIN_PRESETS))
     )
+
+
+def render_chain_list() -> str:
+    lines = ["preset\tchain id\tnetwork\trpc host (no key)\texplorer"]
+    for name, chain_id in CHAIN_PRESETS.items():
+        info = CHAIN_INFO.get(name) or {}
+        lines.append("\t".join([
+            name,
+            str(chain_id),
+            info.get("network", "-"),
+            info.get("rpc", "-"),
+            info.get("explorer", "-"),
+        ]))
+    return "\n".join(lines) + "\n"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,7 +60,15 @@ def build_parser() -> argparse.ArgumentParser:
             "contract from a JSON-RPC endpoint you supply."
         ),
     )
-    parser.add_argument("address", help="Contract address (0x-prefixed, 20 bytes)")
+    parser.add_argument(
+        "address", nargs="?", default=None,
+        help="Contract address (0x-prefixed, 20 bytes)",
+    )
+    parser.add_argument(
+        "--list-chains",
+        action="store_true",
+        help="print the --chain presets (chain id, network, no-key RPC host, explorer) and exit",
+    )
     parser.add_argument(
         "--rpc-url",
         metavar="URL",
@@ -58,9 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
         type=parse_chain,
         default=None,
         help=(
-            "Expected chain preset: ethereum (1), bsc (56), flow (747), "
-            "flow-testnet (545), avalanche (43114), avalanche-fuji (43113), "
-            "taiko (167000), sonic (146), or a numeric chain id. "
+            "Expected chain preset: "
+            + ", ".join("%s (%s)" % item for item in CHAIN_PRESETS.items())
+            + ", or a numeric chain id. "
             "When set, eth_chainId is compared and a mismatch is warned. "
             "Omit to accept any EVM chain."
         ),
@@ -111,6 +135,13 @@ def main(argv=None, rpc=None, stdout=None, stderr=None, environ=None):
             return int(exc.code) if exc.code is not None else 0
     finally:
         sys.stdout, sys.stderr = old_out, old_err
+
+    if args.list_chains:
+        stdout.write(render_chain_list())
+        return 0
+    if args.address is None:
+        print("error: a contract address is required (or use --list-chains)", file=stderr)
+        return 2
 
     try:
         address = normalize_address(args.address)
