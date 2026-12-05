@@ -9,6 +9,14 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 
 This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, Sonic, Base, Coinbase, Arbitrum, Optimism, or Robinhood.
 
+## What's new (5 Dec 2026)
+
+Built during the Base Stocks Maxxing Season quest window (5 Nov to 12 Dec 2026). Each item below is its own dated commit on 5 Dec 2026.
+
+- **Base, Arbitrum, Optimism and Robinhood Chain presets.** `--chain base`, `base-sepolia`, `arbitrum`, `arbitrum-sepolia`, `optimism`, `optimism-sepolia`, `robinhood` and `robinhood-testnet`, plus `--list-chains`. Every listed RPC host answered `eth_chainId` with the expected id on 5 Dec 2026 ([NOTES.md](NOTES.md)). Each preset has a recorded offline fixture.
+- **Stock-token report for tokenized stocks on Base.** `evm-token-check stock-report` reads the Base Tokenized Stocks API and, optionally, the token contracts on Base, and lists multiplier, paused features, NAV age and supply side by side. See [Stock-token report (Base)](#stock-token-report-base).
+- **Live runs saved** in [`docs/evidence/`](docs/evidence/) (5 Dec 2026, 23:13 EET).
+
 ## Install and quick start
 
 Install straight from GitHub (the package is not on PyPI). Needs Python 3.11 or newer and nothing else:
@@ -273,6 +281,42 @@ python3 -m evm_token_check 0xYourContractAddress --chain 137 --rpc-url "$EVM_TOK
 
 Exit codes: `0` a report was written (a chain-id mismatch is a warning, not a failure), `2` an error (invalid address, missing or bad RPC URL, `--log-window` or `--timeout` out of range, or an RPC failure that stopped the run). Failures of individual reads are listed under `not_checked` and do not fail the process.
 
+## Stock-token report (Base)
+
+A read-only data and risk-check report for Coinbase-issued tokenized stocks on Base. It is market-infrastructure tooling: it shows reference data side by side so integrators can spot a stale NAV, an adjusted multiplier, a paused feature or a supply gap before they rely on a number. It does not connect a wallet, sign, send, place or route orders.
+
+**Not investment advice.** The report does not suggest buying, selling or holding any token.
+
+```bash
+# API values only
+evm-token-check stock-report AAPLc SNDKc
+
+# Also read the token contracts on Base and compare
+evm-token-check stock-report AAPLc SNDKc PMc --rpc-url https://mainnet.base.org
+
+# JSON, a different NAV age threshold, or a summary over every API record
+evm-token-check stock-report AAPLc --json --nav-max-age-hours 72
+evm-token-check stock-report --all
+```
+
+A token can be named by symbol (case does not matter) or by contract address. Exit code is 0 on success, 1 when no named token is in the API, 2 on usage or fetch errors.
+
+**Data sources.** The [Tokenized Stocks API](https://docs.base.org/sdks/tokenized-stocks/overview) list endpoint `GET https://api.coinbase.com/v1/tokenized-stocks` ([reference](https://docs.base.org/sdks/tokenized-stocks/api-reference/list-tokenized-stocks)) needs no key. The tool follows `next_page_token` until it is omitted (`page_size=500`), and only issues GET to that one URL. On-chain reads use `eth_chainId` and `eth_call` only, and run only when the RPC reports chain id 8453. Function names come from the B20 interfaces in [base/base-std](https://github.com/base/base-std/tree/main/src/interfaces).
+
+| Item | From the API (documented field) | From Base (with `--rpc-url`) | What the report shows |
+|---|---|---|---|
+| Multiplier | `multiplier` (already divided by 1e18) | `multiplier()` / 1e18 | Both values, whether they match, and a flag when it is not 1.0 (token units x multiplier = underlying shares, per the docs). |
+| Paused features | `paused_features` (omitted when empty) | `pausedFeatures()` | Values named from the B20 `PausableFeature` enum: 0 TRANSFER, 1 MINT, 2 BURN, 3 SEIZE. A flag when any is paused or the two sources differ. |
+| NAV/reference value | `nav_price`, `nav_price_updated_at` | not read | Value, timestamp (UTC), age in hours at report time, and status: within threshold, older than threshold, or no NAV data. Threshold: `--nav-max-age-hours`, default 24. |
+| Supply | `total_supply` (token units, omitted when zero) | `totalSupply()` / 10^`decimals()` | Both values, the difference, and the shares equivalent (API supply x multiplier). |
+| Reference | `symbol`, `name`, `contract_address`, `decimals`, `isin`, `adgm_isin`, `first_mint_date` | `decimals()` | Listed as returned. A flag when on-chain decimals differ. |
+
+Notes from the API docs that the report follows: missing NAV data is not treated as a usable price; NAV is a Chainlink-based reference value, not a live bid/ask or execution price; feeds hold their last value outside market hours, so ages over weekends are often large; API numbers are JSON doubles, so supply and multiplier are compared with a small tolerance. `description` and `icon_url` are not used.
+
+**Live runs (5 Dec 2026, 23:13 EET):** [stock-report-2026-12-05.md](docs/evidence/stock-report-2026-12-05.md) and [.json](docs/evidence/stock-report-2026-12-05.json) for AAPLc, SNDKc, PMc and NVDAc with on-chain reads (all supply, multiplier and paused values matched the API), and [stock-report-all-2026-12-05.md](docs/evidence/stock-report-all-2026-12-05.md) for the summary over all 478 records.
+
+The JSON schema id is `evm-token-check/stock-report/1`. Top-level keys: `schema`, `generated_at`, `source`, `rpc`, `nav_max_age_hours`, `tokens`, `not_found`, `not_checked`, `note`, and `summary` with `--all`.
+
 ## JSON-RPC methods used
 
 The client may issue only these methods, and all of them are reads:
@@ -293,7 +337,7 @@ There is no rating field and no verdict field. `total_supply` is a decimal strin
 
 ## Testing
 
-The unit tests do not use the network. They replay recorded or scripted JSON-RPC responses:
+The unit tests do not use the network (any socket connect fails the test). They replay recorded or scripted JSON-RPC responses, and a recorded Tokenized Stocks API page for the stock-token report:
 
 ```bash
 python3 -m unittest discover -s tests -t .

@@ -1,0 +1,17 @@
+preset	chain id	network	rpc host (no key)	explorer
+ethereum	1	-	-	-
+bsc	56	-	-	-
+flow	747	-	-	-
+flow-testnet	545	-	-	-
+avalanche	43114	-	-	-
+avalanche-fuji	43113	-	-	-
+taiko	167000	-	-	-
+sonic	146	-	-	-
+base	8453	Base mainnet	https://mainnet.base.org	https://basescan.org
+base-sepolia	84532	Base Sepolia testnet	https://sepolia.base.org	https://sepolia.basescan.org
+arbitrum	42161	Arbitrum One	https://arb1.arbitrum.io/rpc	https://arbiscan.io
+arbitrum-sepolia	421614	Arbitrum Sepolia testnet	https://sepolia-rollup.arbitrum.io/rpc	https://sepolia.arbiscan.io
+optimism	10	OP Mainnet	https://mainnet.optimism.io	https://explorer.optimism.io
+optimism-sepolia	11155420	OP Sepolia testnet	https://sepolia.optimism.io	https://testnet-explorer.optimism.io
+robinhood	4663	Robinhood Chain mainnet	https://rpc.mainnet.chain.robinhood.com	https://robinhoodchain.blockscout.com
+robinhood-testnet	46630	Robinhood Chain testnet	https://rpc.testnet.chain.robinhood.com	https://explorer.testnet.chain.robinhood.com

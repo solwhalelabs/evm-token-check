@@ -1,0 +1,182 @@
+{
+  "generated_at": "2026-12-05T21:13:26Z",
+  "nav_max_age_hours": 24.0,
+  "not_checked": [],
+  "not_found": [],
+  "note": "Not investment advice. This is a data and risk-check report built from reference data at one moment in time. It does not suggest buying, selling or holding any token, and it does not place or route orders.",
+  "rpc": {
+    "chain_id": 8453,
+    "host": "https://mainnet.base.org"
+  },
+  "schema": "evm-token-check/stock-report/1",
+  "source": {
+    "api": "https://api.coinbase.com/v1/tokenized-stocks",
+    "docs": "https://docs.base.org/sdks/tokenized-stocks/api-reference/list-tokenized-stocks",
+    "pages": 1,
+    "records": 478
+  },
+  "tokens": [
+    {
+      "adgm_isin": "AE000A4AV8C6",
+      "contract_address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "decimals": 8,
+      "first_mint_date": "2026-08-12T12:54:19Z",
+      "flags": [
+        "multiplier is 1.0005003893019802: token units are not 1:1 with shares",
+        "NAV is 26.4 h old (threshold 24.0 h)"
+      ],
+      "isin": "US0378331005",
+      "multiplier": {
+        "adjusted": true,
+        "api": 1.0005003893019802,
+        "matches_api": true,
+        "onchain": 1.0005003893019802
+      },
+      "name": "Apple Inc.",
+      "nav": {
+        "age_hours": 26.4,
+        "max_age_hours": 24.0,
+        "price": 346.13313969,
+        "status": "older than threshold",
+        "updated_at": "2026-12-04T18:49:11Z"
+      },
+      "paused_features": {
+        "api": [],
+        "api_names": [],
+        "matches_api": true,
+        "onchain": [],
+        "onchain_names": []
+      },
+      "supply": {
+        "api_shares_equivalent": 6335.17501962,
+        "api_token_units": 6332.00655128,
+        "difference_token_units": 0.0,
+        "matches_api": true,
+        "onchain_raw": "633200655128",
+        "onchain_token_units": 6332.00655128
+      },
+      "symbol": "AAPLc"
+    },
+    {
+      "adgm_isin": "AE000A4AWGU5",
+      "contract_address": "0xb200000000000000000000397293Cb8cda9a10c5",
+      "decimals": 8,
+      "first_mint_date": "2026-09-03T18:13:27Z",
+      "flags": [
+        "multiplier is 8: token units are not 1:1 with shares"
+      ],
+      "isin": "US80004C2008",
+      "multiplier": {
+        "adjusted": true,
+        "api": 8,
+        "matches_api": true,
+        "onchain": 8.0
+      },
+      "name": "Sandisk Corporation",
+      "nav": {
+        "age_hours": 20.91,
+        "max_age_hours": 24.0,
+        "price": 789.96,
+        "status": "within threshold",
+        "updated_at": "2026-12-05T00:18:44Z"
+      },
+      "paused_features": {
+        "api": [],
+        "api_names": [],
+        "matches_api": true,
+        "onchain": [],
+        "onchain_names": []
+      },
+      "supply": {
+        "api_shares_equivalent": 18340.30829352,
+        "api_token_units": 2292.53853669,
+        "difference_token_units": 0.0,
+        "matches_api": true,
+        "onchain_raw": "229253853669",
+        "onchain_token_units": 2292.53853669
+      },
+      "symbol": "SNDKc"
+    },
+    {
+      "adgm_isin": "AE000A4AXHA3",
+      "contract_address": "0xB2000000000000000000008FC2A8C23cf5937b66",
+      "decimals": 8,
+      "first_mint_date": "2026-09-29T15:27:29Z",
+      "flags": [
+        "multiplier is 1.558821201905387: token units are not 1:1 with shares",
+        "no NAV data in API record (do not treat as a usable price)"
+      ],
+      "isin": "US7181721090",
+      "multiplier": {
+        "adjusted": true,
+        "api": 1.558821201905387,
+        "matches_api": true,
+        "onchain": 1.558821201905387
+      },
+      "name": "Philip Morris International Inc.",
+      "nav": {
+        "age_hours": null,
+        "max_age_hours": 24.0,
+        "price": null,
+        "status": "no NAV data",
+        "updated_at": null
+      },
+      "paused_features": {
+        "api": [],
+        "api_names": [],
+        "matches_api": true,
+        "onchain": [],
+        "onchain_names": []
+      },
+      "supply": {
+        "api_shares_equivalent": 0.39187596,
+        "api_token_units": 0.2513925,
+        "difference_token_units": 0.0,
+        "matches_api": true,
+        "onchain_raw": "25139250",
+        "onchain_token_units": 0.2513925
+      },
+      "symbol": "PMc"
+    },
+    {
+      "adgm_isin": "AE000A4AV8A0",
+      "contract_address": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "decimals": 8,
+      "first_mint_date": "2026-08-12T12:40:59Z",
+      "flags": [
+        "multiplier is 1.0005379395763694: token units are not 1:1 with shares"
+      ],
+      "isin": "US67066G1040",
+      "multiplier": {
+        "adjusted": true,
+        "api": 1.0005379395763694,
+        "matches_api": true,
+        "onchain": 1.0005379395763694
+      },
+      "name": "NVIDIA Corporation",
+      "nav": {
+        "age_hours": 22.19,
+        "max_age_hours": 24.0,
+        "price": 134.07948788,
+        "status": "within threshold",
+        "updated_at": "2026-12-04T23:01:48Z"
+      },
+      "paused_features": {
+        "api": [],
+        "api_names": [],
+        "matches_api": true,
+        "onchain": [],
+        "onchain_names": []
+      },
+      "supply": {
+        "api_shares_equivalent": 79947.10064756,
+        "api_token_units": 79904.11706068,
+        "difference_token_units": 0.0,
+        "matches_api": true,
+        "onchain_raw": "7990411706068",
+        "onchain_token_units": 79904.11706068
+      },
+      "symbol": "NVDAc"
+    }
+  ]
+}
