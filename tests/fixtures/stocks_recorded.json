@@ -1,0 +1,265 @@
+{
+  "comment": "Recorded 2026-12-05T21:12:04Z from a live read-only run. API: https://api.coinbase.com/v1/tokenized-stocks (only the documented fields this tool reads are kept; records filtered to AAPLc,COINc,NVDAc,PMc,SNDKc,TSLAc). RPC: https://mainnet.base.org. No request headers are stored.",
+  "recorded_at": "2026-12-05T21:12:04Z",
+  "queries": [
+    "AAPLc",
+    "SNDKc",
+    "PMc",
+    "NVDAc"
+  ],
+  "api_pages": [
+    {
+      "url": "https://api.coinbase.com/v1/tokenized-stocks?page_size=500",
+      "response": {
+        "tokens": [
+          {
+            "contract_address": "0xb2000000000000000000001e800a7f5189430cD0",
+            "symbol": "TSLAc",
+            "name": "Tesla Inc.",
+            "decimals": 8,
+            "total_supply": 6108.29066844,
+            "isin": "US88160R1014",
+            "adgm_isin": "AE000A4AWG09",
+            "multiplier": 1,
+            "nav_price": 405.884,
+            "nav_price_updated_at": "2026-12-04T23:10:36Z",
+            "first_mint_date": "2026-09-03T18:16:27Z"
+          },
+          {
+            "contract_address": "0xb200000000000000000000397293Cb8cda9a10c5",
+            "symbol": "SNDKc",
+            "name": "Sandisk Corporation",
+            "decimals": 8,
+            "total_supply": 2292.53853669,
+            "isin": "US80004C2008",
+            "adgm_isin": "AE000A4AWGU5",
+            "multiplier": 8,
+            "nav_price": 789.96,
+            "nav_price_updated_at": "2026-12-05T00:18:44Z",
+            "first_mint_date": "2026-09-03T18:13:27Z"
+          },
+          {
+            "contract_address": "0xb20000000000000000000078ee7ce2fE4908108C",
+            "symbol": "NVDAc",
+            "name": "NVIDIA Corporation",
+            "decimals": 8,
+            "total_supply": 79904.11706068,
+            "isin": "US67066G1040",
+            "adgm_isin": "AE000A4AV8A0",
+            "multiplier": 1.0005379395763694,
+            "nav_price": 134.07948788,
+            "nav_price_updated_at": "2026-12-04T23:01:48Z",
+            "first_mint_date": "2026-08-12T12:40:59Z"
+          },
+          {
+            "contract_address": "0xB2000000000000000000008FC2A8C23cf5937b66",
+            "symbol": "PMc",
+            "name": "Philip Morris International Inc.",
+            "decimals": 8,
+            "total_supply": 0.2513925,
+            "isin": "US7181721090",
+            "adgm_isin": "AE000A4AXHA3",
+            "multiplier": 1.558821201905387,
+            "first_mint_date": "2026-09-29T15:27:29Z"
+          },
+          {
+            "contract_address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+            "symbol": "AAPLc",
+            "name": "Apple Inc.",
+            "decimals": 8,
+            "total_supply": 6332.00655128,
+            "isin": "US0378331005",
+            "adgm_isin": "AE000A4AV8C6",
+            "multiplier": 1.0005003893019802,
+            "nav_price": 346.13313969,
+            "nav_price_updated_at": "2026-12-04T18:49:11Z",
+            "first_mint_date": "2026-08-12T12:54:19Z"
+          }
+        ]
+      }
+    }
+  ],
+  "rpc_responses": [
+    {
+      "method": "eth_chainId",
+      "params": [],
+      "result": "0x2105"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000c2e324d24d7eecd1fb",
+          "data": "0x313ce567"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000c2e324d24d7eecd1fb",
+          "data": "0x18160ddd"
+        },
+        "latest"
+      ],
+      "result": "0x000000000000000000000000000000000000000000000000000000936db33b18"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000c2e324d24d7eecd1fb",
+          "data": "0x1b3ed722"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000de27dcd9dfc0c3b"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000c2e324d24d7eecd1fb",
+          "data": "0xde9997e3"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000397293cb8cda9a10c5",
+          "data": "0x313ce567"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000397293cb8cda9a10c5",
+          "data": "0x18160ddd"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000035609831e5"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000397293cb8cda9a10c5",
+          "data": "0x1b3ed722"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000006f05b59d3b200000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb200000000000000000000397293cb8cda9a10c5",
+          "data": "0xde9997e3"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb2000000000000000000008fc2a8c23cf5937b66",
+          "data": "0x313ce567"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb2000000000000000000008fc2a8c23cf5937b66",
+          "data": "0x18160ddd"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000017f9832"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb2000000000000000000008fc2a8c23cf5937b66",
+          "data": "0x1b3ed722"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000015a20b9fc7eb05f2"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb2000000000000000000008fc2a8c23cf5937b66",
+          "data": "0xde9997e3"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb20000000000000000000078ee7ce2fe4908108c",
+          "data": "0x313ce567"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000008"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb20000000000000000000078ee7ce2fe4908108c",
+          "data": "0x18160ddd"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000000074469a6bed4"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb20000000000000000000078ee7ce2fe4908108c",
+          "data": "0x1b3ed722"
+        },
+        "latest"
+      ],
+      "result": "0x0000000000000000000000000000000000000000000000000de29ff478c03149"
+    },
+    {
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0xb20000000000000000000078ee7ce2fe4908108c",
+          "data": "0xde9997e3"
+        },
+        "latest"
+      ],
+      "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

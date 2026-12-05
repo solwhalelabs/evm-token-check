@@ -5,7 +5,9 @@ import argparse
 import os
 import sys
 
-from . import __version__
+from datetime import datetime, timezone
+
+from . import __version__, stocks
 from .abi import normalize_address
 from .checks import inspect
 from .constants import (
@@ -16,6 +18,7 @@ from .constants import (
     ENV_RPC_URL,
     MAX_LOG_WINDOW,
 )
+from .stocks import DEFAULT_NAV_MAX_AGE_HOURS
 from .report import render_json, render_markdown
 from .rpc import Rpc, RpcError, validate_rpc_url
 
@@ -57,7 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="evm-token-check",
         description=(
             "Read-only CLI that lists factual fields about an EVM token or "
-            "contract from a JSON-RPC endpoint you supply."
+            "contract from a JSON-RPC endpoint you supply. "
+            "Run 'evm-token-check stock-report --help' for the Base "
+            "tokenized-stock report."
         ),
     )
     parser.add_argument(
@@ -120,7 +125,110 @@ def _resolve_rpc_url(args, environ):
     return validate_rpc_url(str(url).strip())
 
 
+def build_stock_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="evm-token-check stock-report",
+        description=(
+            "Read-only data and risk-check report for Coinbase-issued tokenized "
+            "stocks on Base: multiplier, paused features, NAV age and supply. "
+            "Reads the Base Tokenized Stocks API (no key) and, with --rpc-url, "
+            "the token contracts on Base. Not investment advice."
+        ),
+    )
+    parser.add_argument(
+        "tokens", nargs="*", metavar="SYMBOL_OR_ADDRESS",
+        help="token symbol (for example AAPLc) or contract address on Base",
+    )
+    parser.add_argument(
+        "--rpc-url", metavar="URL", default=None,
+        help="Base JSON-RPC endpoint for on-chain reads (default: env %s). "
+        "Without it the report uses API values only." % ENV_RPC_URL,
+    )
+    parser.add_argument(
+        "--nav-max-age-hours", type=float, default=DEFAULT_NAV_MAX_AGE_HOURS, metavar="HOURS",
+        help="NAV older than this is flagged (default: %(default)s)",
+    )
+    parser.add_argument("--all", action="store_true",
+                        help="add a summary over every token the API returns (API values only)")
+    parser.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
+                        help="per-request timeout in seconds (default: %(default)s)")
+    parser.add_argument("--out", metavar="FILE", help="write the report to FILE instead of stdout")
+    return parser
+
+
+def _parse_args(parser, argv, stdout, stderr):
+    old_out, old_err = sys.stdout, sys.stderr
+    try:
+        sys.stdout, sys.stderr = stdout, stderr
+        try:
+            return parser.parse_args(argv), None
+        except SystemExit as exc:
+            return None, int(exc.code) if exc.code is not None else 0
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+
+
+def _write(text, args, stdout, stderr):
+    if args.out:
+        try:
+            with open(args.out, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        except OSError as exc:
+            print("error: could not write %s (%s)" % (args.out, exc), file=stderr)
+            return 2
+    else:
+        stdout.write(text)
+    return 0
+
+
+def stock_main(argv, rpc=None, api_get=None, now=None, stdout=None, stderr=None, environ=None):
+    stdout = stdout or sys.stdout
+    stderr = stderr or sys.stderr
+    environ = environ if environ is not None else os.environ
+    args, code = _parse_args(build_stock_parser(), argv, stdout, stderr)
+    if args is None:
+        return code
+    if not args.tokens and not args.all:
+        print("error: name at least one token, or use --all", file=stderr)
+        return 2
+    if args.timeout <= 0 or args.nav_max_age_hours <= 0:
+        print("error: --timeout and --nav-max-age-hours must be greater than 0", file=stderr)
+        return 2
+    url = args.rpc_url or environ.get(ENV_RPC_URL)
+    if rpc is None and url and str(url).strip():
+        try:
+            rpc = Rpc(validate_rpc_url(str(url).strip()), timeout=args.timeout)
+        except ValueError as exc:
+            print("error: %s" % exc, file=stderr)
+            return 2
+    if api_get is None:
+        def api_get(page):
+            return stocks.http_get_json(page, timeout=args.timeout)
+    try:
+        records, pages = stocks.fetch_all(api_get)
+    except stocks.ApiError as exc:
+        print("error: %s" % exc, file=stderr)
+        return 2
+    report = stocks.build_report(
+        records, args.tokens, now or datetime.now(timezone.utc),
+        nav_max_age_hours=args.nav_max_age_hours, rpc=rpc, pages=pages,
+        include_summary=args.all,
+    )
+    for query in report["not_found"]:
+        print("warning: %s not found in the Tokenized Stocks API" % query, file=stderr)
+    text = stocks.render_json(report) if args.json else stocks.render_text(report)
+    code = _write(text, args, stdout, stderr)
+    if code:
+        return code
+    return 1 if report["not_found"] and not report["tokens"] else 0
+
+
 def main(argv=None, rpc=None, stdout=None, stderr=None, environ=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "stock-report":
+        return stock_main(argv[1:], rpc=rpc, stdout=stdout, stderr=stderr, environ=environ)
     stdout = stdout or sys.stdout
     stderr = stderr or sys.stderr
     environ = environ if environ is not None else os.environ
