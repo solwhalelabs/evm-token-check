@@ -373,19 +373,19 @@ def render_text(report) -> str:
         "> %s" % report["note"],
         "",
     ]
+    def _names(items):
+        return "%s (%s)" % (len(items), ", ".join(items)) if items else "0"
+
     summary = report.get("summary")
     if summary:
         lines += [
             "## All tokens in the API",
             "",
             "- Records: %s (with non-zero supply: %s)" % (summary["tokens"], summary["with_supply"]),
-            "- Multiplier not 1.0: %s %s" % (
-                len(summary["multiplier_adjusted"]), ", ".join(summary["multiplier_adjusted"])),
-            "- Paused features listed: %s %s" % (
-                len(summary["with_paused_features"]), ", ".join(summary["with_paused_features"])),
-            "- With NAV data: %s; NAV older than threshold: %s %s" % (
-                summary["with_nav"], len(summary["nav_older_than_threshold"]),
-                ", ".join(summary["nav_older_than_threshold"])),
+            "- Multiplier not 1.0: %s" % _names(summary["multiplier_adjusted"]),
+            "- Paused features listed: %s" % _names(summary["with_paused_features"]),
+            "- With NAV data: %s; NAV older than threshold: %s" % (
+                summary["with_nav"], _names(summary["nav_older_than_threshold"])),
             "",
         ]
     for tok in report["tokens"]:

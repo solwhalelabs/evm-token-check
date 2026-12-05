@@ -130,6 +130,9 @@ class RecordedRunTests(NoNetworkTestCase):
         self.assertEqual(summary["tokens"], 5)
         self.assertIn("SNDKc", summary["multiplier_adjusted"])
         self.assertNotIn("TSLAc", summary["multiplier_adjusted"])
+        code, out, _ = run_stock(["--all"])
+        self.assertIn("- Paused features listed: 0\n", out)
+        self.assertIn("- Multiplier not 1.0: 4 (AAPLc, NVDAc, PMc, SNDKc)", out)
 
     def test_dispatch_from_main(self):
         out, err = io.StringIO(), io.StringIO()
