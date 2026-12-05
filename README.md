@@ -283,9 +283,11 @@ Exit codes: `0` a report was written (a chain-id mismatch is a warning, not a fa
 
 ## Stock-token report (Base)
 
-A read-only data and risk-check report for Coinbase-issued tokenized stocks on Base. It is market-infrastructure tooling: it shows reference data side by side so integrators can spot a stale NAV, an adjusted multiplier, a paused feature or a supply gap before they rely on a number. It does not connect a wallet, sign, send, place or route orders.
+A read-only data and risk-check report for Coinbase-issued tokenized stocks on Base (Base's own wording in the [Tokenized Stocks API overview](https://docs.base.org/sdks/tokenized-stocks/overview)). It is market-infrastructure tooling: it shows reference data side by side so integrators can spot a stale NAV, an adjusted multiplier, a paused feature or a supply gap before they rely on a number. It does not connect a wallet, sign, send, place or route orders.
 
 **Not investment advice.** The report does not suggest buying, selling or holding any token.
+
+Base's docs say Coinbase tokenized stocks are available only to persons in eligible jurisdictions outside the United States. This tool only reads reference data. It offers no trading, and a token's presence in the report does not mean it is available to you.
 
 ```bash
 # API values only
@@ -307,9 +309,11 @@ A token can be named by symbol (case does not matter) or by contract address. Ex
 |---|---|---|---|
 | Multiplier | `multiplier` (already divided by 1e18) | `multiplier()` / 1e18 | Both values, whether they match, and a flag when it is not 1.0 (token units x multiplier = underlying shares, per the docs). |
 | Paused features | `paused_features` (omitted when empty) | `pausedFeatures()` | Values named from the B20 `PausableFeature` enum: 0 TRANSFER, 1 MINT, 2 BURN, 3 SEIZE. A flag when any is paused or the two sources differ. |
-| NAV/reference value | `nav_price`, `nav_price_updated_at` | not read | Value, timestamp (UTC), age in hours at report time, and status: within threshold, older than threshold, or no NAV data. Threshold: `--nav-max-age-hours`, default 24. |
+| NAV/reference value | `nav_price`, `nav_price_updated_at` | not read | Value, timestamp (UTC), age in hours at report time, and status: within threshold, older than threshold, or no NAV data. Threshold: `--nav-max-age-hours`, default 24. The 24 h default is this tool's own choice, not a Base or Chainlink figure; Base's docs only say to apply staleness bounds before relying on `nav_price`. |
 | Supply | `total_supply` (token units, omitted when zero) | `totalSupply()` / 10^`decimals()` | Both values, the difference, and the shares equivalent (API supply x multiplier). |
 | Reference | `symbol`, `name`, `contract_address`, `decimals`, `isin`, `adgm_isin`, `first_mint_date` | `decimals()` | Listed as returned. A flag when on-chain decimals differ. |
+
+The 0-3 names follow the B20 `PausableFeature` enum in base/base-std ([IB20.sol](https://github.com/base/base-std/blob/main/src/interfaces/IB20.sol), [roles and pause](https://github.com/base/base-std/blob/main/docs/b20/concepts/roles-and-pause.md)). On 5 Dec 2026 no listed token had a paused feature, so this mapping is tested on hand-written records only, not on a live paused token.
 
 Notes from the API docs that the report follows: missing NAV data is not treated as a usable price; NAV is a Chainlink-based reference value, not a live bid/ask or execution price; feeds hold their last value outside market hours, so ages over weekends are often large; API numbers are JSON doubles, so supply and multiplier are compared with a small tolerance. `description` and `icon_url` are not used.
 

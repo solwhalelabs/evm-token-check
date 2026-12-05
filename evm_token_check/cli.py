@@ -146,7 +146,7 @@ def build_stock_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--nav-max-age-hours", type=float, default=DEFAULT_NAV_MAX_AGE_HOURS, metavar="HOURS",
-        help="NAV older than this is flagged (default: %(default)s)",
+        help="NAV older than this is flagged (tool default: %(default)s; not an official threshold)",
     )
     parser.add_argument("--all", action="store_true",
                         help="add a summary over every token the API returns (API values only)")
