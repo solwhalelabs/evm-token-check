@@ -7,7 +7,11 @@ A read-only command-line tool that lists factual fields about an EVM token or co
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
-This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, Sonic, Base, Coinbase, Arbitrum, Optimism, or Robinhood.
+This project is not affiliated with Golem, BNB Chain, Flow, Avalanche, Taiko, Sonic, Base, Coinbase, Arbitrum, Optimism, Robinhood, Cronos, or Crypto.com.
+
+## What's new (6 Dec 2026)
+
+- **Cronos presets.** `--chain cronos` and `cronos-testnet`. Both listed RPC hosts answered `eth_chainId` with the expected id on 6 Dec 2026 ([NOTES.md](NOTES.md)). Each preset has a recorded offline fixture.
 
 ## What's new (5 Dec 2026)
 
@@ -47,7 +51,7 @@ Given a contract address and a JSON-RPC endpoint, the default path reports:
 
 Unreadable items go under **Not checked** in the report, with the reason.
 
-`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. `--chain sonic` expects chain id 146. The Base, Arbitrum, Optimism and Robinhood Chain presets are listed in the table under [Base, Arbitrum, Optimism and Robinhood Chain](#base-arbitrum-optimism-and-robinhood-chain); `--list-chains` prints every preset. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
+`--chain ethereum` expects chain id 1. `--chain bsc` expects chain id 56. `--chain flow` expects chain id 747. `--chain flow-testnet` expects chain id 545. `--chain avalanche` expects chain id 43114. `--chain avalanche-fuji` expects chain id 43113. `--chain taiko` expects chain id 167000. `--chain sonic` expects chain id 146. The Base, Arbitrum, Optimism and Robinhood Chain presets are listed in the table under [Base, Arbitrum, Optimism and Robinhood Chain](#base-arbitrum-optimism-and-robinhood-chain). The Cronos presets are listed under [Cronos EVM](#cronos-evm). `--list-chains` prints every preset. A numeric chain id is also accepted, so the tool can be pointed at any EVM chain. When `--chain` is set, `eth_chainId` is compared with that preset and a mismatch is warned (the report is still written). When `--chain` is omitted, the reported chain id is recorded and any EVM chain is accepted.
 
 ## Limits
 
@@ -257,6 +261,33 @@ python3 -m evm_token_check 0x33e4191705c386532ba27cBF171Db86919200B94 \
 ```
 
 Reads WETH. A recorded copy of this run is in `tests/fixtures/robinhood_testnet_recorded.json`.
+
+### Cronos EVM
+
+Chain ids, RPC hosts and explorers below come from Cronos's [Network Specifications](https://docs.cronos.com/introduction/introduction) page. On 6 Dec 2026 both RPC hosts in the table answered a read-only `eth_chainId` call with the listed chain id (log in [NOTES.md](NOTES.md)). These hosts need no key but are rate-limited, so use your own endpoint for regular use. The tool never picks an endpoint for you: pass it with `--rpc-url` or `EVM_TOKEN_CHECK_RPC_URL`. The native token symbol is CRO on mainnet and tCRO on testnet, per those docs.
+
+| `--chain` | Chain id | Network | RPC host (no key) | Explorer | Source |
+|---|---|---|---|---|---|
+| `cronos` | 25 | Cronos EVM mainnet | `https://evm.cronos.com` | [explorer.cronos.com](https://explorer.cronos.com) | [docs](https://docs.cronos.com/introduction/introduction) |
+| `cronos-testnet` | 338 | Cronos EVM testnet | `https://evm-t3.cronos.com` | [explorer.cronos.com/testnet](https://explorer.cronos.com/testnet) | [docs](https://docs.cronos.com/introduction/introduction) |
+
+#### Cronos EVM mainnet (chain id 25)
+
+```bash
+python3 -m evm_token_check 0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23 \
+  --chain cronos --rpc-url https://evm.cronos.com --log-window 1
+```
+
+Reads WCRO, listed on Cronos's [token contract addresses](https://docs.cronos.com/for-dapp-developers/chain-integration/token-contract-addresses) page. A recorded copy of this run is in `tests/fixtures/cronos_recorded.json`.
+
+#### Cronos EVM testnet (chain id 338)
+
+```bash
+python3 -m evm_token_check 0x5C50653Ada833D649a718ba4D1Fb9e2EE49c202d \
+  --chain cronos-testnet --rpc-url https://evm-t3.cronos.com --log-window 1
+```
+
+Reads WCRO, listed as a fee token on Cronos's [Chainlink oracles](https://docs.cronos.com/for-dapp-developers/dev-tools-and-integrations/oracles-chainlink) page. A recorded copy of this run is in `tests/fixtures/cronos_testnet_recorded.json`.
 
 ### Any EVM chain
 

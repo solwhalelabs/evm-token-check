@@ -88,6 +88,8 @@ CHAIN_PRESETS = {
     "optimism-sepolia": 11155420,
     "robinhood": 4663,
     "robinhood-testnet": 46630,
+    "cronos": 25,
+    "cronos-testnet": 338,
 }
 
 # Reference details for the newer presets: network name, an RPC host that
@@ -142,6 +144,18 @@ CHAIN_INFO = {
         "rpc": "https://rpc.testnet.chain.robinhood.com",
         "explorer": "https://explorer.testnet.chain.robinhood.com",
         "source": "https://docs.robinhood.com/chain/connecting/",
+    },
+    "cronos": {
+        "network": "Cronos EVM mainnet",
+        "rpc": "https://evm.cronos.com",
+        "explorer": "https://explorer.cronos.com",
+        "source": "https://docs.cronos.com/introduction/introduction",
+    },
+    "cronos-testnet": {
+        "network": "Cronos EVM testnet",
+        "rpc": "https://evm-t3.cronos.com",
+        "explorer": "https://explorer.cronos.com/testnet",
+        "source": "https://docs.cronos.com/introduction/introduction",
     },
 }
 

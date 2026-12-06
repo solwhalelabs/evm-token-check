@@ -147,3 +147,30 @@ Sources for chain ids, RPC hosts and explorers:
 | `robinhood-testnet` | 46630 | https://rpc.testnet.chain.robinhood.com | `0xb626 (46630)` | yes | `0x99f7bee` (block 161446894) |
 
 The offline fixtures `tests/fixtures/*_recorded.json` for these presets were recorded right after, at about 23:10 EET, from live read-only CLI runs with `--log-window 1`. Only JSON-RPC method, params and result (or error) are stored.
+
+# Cronos EVM RPC reads
+
+Recorded on 6 Dec 2026, 19:42:54 EET (Asia/Nicosia). These were read-only JSON-RPC calls (`eth_chainId` and `eth_blockNumber`) with no keys. Nothing was signed or sent.
+
+Sources for chain ids, RPC hosts, explorers and native token symbols:
+
+- Cronos Network Specifications: https://docs.cronos.com/introduction/introduction
+- The same values are listed on https://docs.cronos.com/for-users/metamask
+
+On that page, mainnet is chain id 25, JSON-RPC `https://evm.cronos.com`, explorer `https://explorer.cronos.com/`, native token symbol CRO. Testnet is chain id 338, JSON-RPC `https://evm-t3.cronos.com/`, explorer `https://explorer.cronos.com/testnet`, native token symbol tCRO.
+
+| Preset | Chain id in the docs | RPC host | `eth_chainId` result | Match | `eth_blockNumber` result |
+|---|---|---|---|---|---|
+| `cronos` | 25 | https://evm.cronos.com | `0x19 (25)` | yes | `0x692f2dc` (block 110293724) |
+| `cronos-testnet` | 338 | https://evm-t3.cronos.com | `0x152 (338)` | yes | `0x7e62ed9` (block 132525785) |
+
+The same `eth_chainId` results were also returned by `https://evm.cronos.org` (`0x19`) and `https://evm-t3.cronos.org` (`0x152`). Address and token pages on `https://explorer.cronos.org` redirected to the matching path on `https://explorer.cronos.com`. The presets use the hosts named in the current Cronos docs (the `.com` names).
+
+Explorer path checks (HTTP 200) on 6 Dec 2026:
+
+- Mainnet address: `https://explorer.cronos.com/address/<addr>`
+- Mainnet token: `https://explorer.cronos.com/token/<addr>`
+- Testnet address: `https://explorer.cronos.com/testnet/address/<addr>`
+- Testnet token: `https://explorer.cronos.com/testnet/token/<addr>`
+
+The offline fixtures `tests/fixtures/cronos_recorded.json` and `tests/fixtures/cronos_testnet_recorded.json` were recorded right after, from live read-only CLI runs with `--log-window 1`. Only JSON-RPC method, params and result (or error) are stored. Mainnet WCRO is `0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23`, listed on https://docs.cronos.com/for-dapp-developers/chain-integration/token-contract-addresses. Testnet WCRO is `0x5C50653Ada833D649a718ba4D1Fb9e2EE49c202d`, listed as a fee token on https://docs.cronos.com/for-dapp-developers/dev-tools-and-integrations/oracles-chainlink.

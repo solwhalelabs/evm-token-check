@@ -30,6 +30,10 @@ class ParseChainTests(NoNetworkTestCase):
         self.assertEqual(parse_chain("TAIKO"), ("taiko", 167000))
         self.assertEqual(parse_chain("sonic"), ("sonic", 146))
         self.assertEqual(parse_chain("SONIC"), ("sonic", 146))
+        self.assertEqual(parse_chain("cronos"), ("cronos", 25))
+        self.assertEqual(parse_chain("CRONOS"), ("cronos", 25))
+        self.assertEqual(parse_chain("cronos-testnet"), ("cronos-testnet", 338))
+        self.assertEqual(parse_chain("CRONOS-TESTNET"), ("cronos-testnet", 338))
 
     def test_numeric(self):
         self.assertEqual(parse_chain("137"), (None, 137))
@@ -247,6 +251,25 @@ class CliTests(NoNetworkTestCase):
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("id 146", out)
+
+    def test_chain_cronos_and_cronos_testnet(self):
+        rpc = ScriptedRpc(_base_responses(chain="0x19"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "cronos", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 25", out)
+
+        rpc = ScriptedRpc(_base_responses(chain="0x152"))
+        code, out, err = self._run(
+            [TOKEN, "--chain", "cronos-testnet", "--rpc-url", "https://rpc.test.example"],
+            rpc=rpc,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("id 338", out)
 
     def test_unknown_chain_exits_2(self):
         code, _out, err = self._run(

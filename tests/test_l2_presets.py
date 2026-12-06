@@ -1,4 +1,4 @@
-"""Offline tests for the Base, Arbitrum, Optimism and Robinhood Chain presets.
+"""Offline tests for the Base, Arbitrum, Optimism, Robinhood Chain and Cronos presets.
 
 Each fixture was recorded from a live read-only run against a real contract
 (see the fixture's "comment" field). Request headers are not stored.
@@ -25,6 +25,8 @@ L2_PRESETS = {
     "optimism-sepolia": (11155420, "optimism_sepolia_recorded.json", "WETH"),
     "robinhood": (4663, "robinhood_recorded.json", "WETH"),
     "robinhood-testnet": (46630, "robinhood_testnet_recorded.json", "WETH"),
+    "cronos": (25, "cronos_recorded.json", "WCRO"),
+    "cronos-testnet": (338, "cronos_testnet_recorded.json", "WCRO"),
 }
 
 
