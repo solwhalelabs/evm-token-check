@@ -77,6 +77,8 @@ These are out of scope and are not attempted:
 
 A live report also has a **Not checked** section for items that could not be read on that run (revert, empty result, or endpoint error).
 
+If the Transfer-log request fails, the report preserves the RPC error and suggests trying a smaller `--log-window`. A block or result limit is one possible cause, not a diagnosis.
+
 ## Install
 
 Requires Python 3.11+.

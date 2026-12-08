@@ -243,7 +243,9 @@ def _read_transfer_sample(rpc, address, log_window, not_checked):
         _not_checked(
             not_checked,
             "transfer_log_sample",
-            "eth_getLogs for Transfer in blocks %s–%s could not be read (%s)"
+            "eth_getLogs for Transfer in blocks %s–%s could not be read (%s). "
+            "The endpoint may limit the block range or the number of results; "
+            "try a smaller --log-window."
             % (from_block, latest, exc),
         )
         return None

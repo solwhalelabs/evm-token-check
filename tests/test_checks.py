@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timezone
 
 from evm_token_check.checks import inspect
@@ -14,6 +15,7 @@ from evm_token_check.constants import (
     TRANSFER_TOPIC,
     ZERO_ADDRESS,
 )
+from evm_token_check.report import render_json, render_markdown
 from evm_token_check.rpc import RpcError
 
 from .base import (
@@ -259,6 +261,29 @@ class InspectTests(NoNetworkTestCase):
         self.assertIsNone(report["transfer_log_sample"])
         items = [row["item"] for row in report["not_checked"]]
         self.assertIn("transfer_log_sample", items)
+
+    def test_transfer_log_rpc_error_suggests_smaller_window_in_both_formats(self):
+        responses = _base_responses(latest=256)
+        responses[-1]["error"] = RpcError("HTTP 403 from RPC")
+        report = inspect(ScriptedRpc(responses), TOKEN, now=NOW)
+        reason = (
+            "eth_getLogs for Transfer in blocks 0–256 could not be read (HTTP 403 from RPC). "
+            "The endpoint may limit the block range or the number of results; "
+            "try a smaller --log-window."
+        )
+        row = next(row for row in json.loads(render_json(report))["not_checked"]
+                   if row["item"] == "transfer_log_sample")
+        self.assertEqual(row["reason"], reason)
+        self.assertIn(reason, render_markdown(report))
+
+    def test_block_number_failure_does_not_suggest_smaller_log_window(self):
+        responses = _base_responses()[:-1]
+        responses[-1]["error"] = RpcError("HTTP 403 from RPC")
+        rpc = ScriptedRpc(responses)
+        report = inspect(rpc, TOKEN, now=NOW)
+        row = next(row for row in report["not_checked"] if row["item"] == "transfer_log_sample")
+        self.assertEqual(row["reason"], "eth_blockNumber could not be read, so the log window was not fetched (HTTP 403 from RPC)")
+        self.assertNotIn("eth_getLogs", [method for method, _ in rpc.calls])
 
     def test_chain_mismatch_warning(self):
         report = inspect(
